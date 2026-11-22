@@ -1,0 +1,3 @@
+SHA-256 (release artifacts, 2026-11-22T23:32:58.977Z)
+07d151ad976058c6569edfe5593ff89d23363cf35d4d7b7953b7caf18e4aabbc  jungle-muse-everyday-1.0.0.wasm
+dc19402db90d1c16c151d28c362a0d829cfb14efa63cfecb5136fa844ef26066  index.html
