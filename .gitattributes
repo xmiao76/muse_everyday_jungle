@@ -1,2 +1,8 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# The canonical rules profile is hashed byte-for-byte: never convert it.
+rules/*.json text eol=lf
+release/*.wasm binary
+docs/evidence/*.png binary
+*.wasm binary
+*.png binary
