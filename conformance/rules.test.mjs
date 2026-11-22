@@ -1,6 +1,6 @@
 // Portable conformance + adjudication cases (jungle_prompt.md) against the JS referee.
 import assert from 'node:assert';
-import { Game, legalMoves } from './rules.mjs';
+import { Game, legalMoves, positionKey } from './rules.mjs';
 
 const cases = [
   ['lion-short', { 21: 'red:lion', 0: 'blue:rat' }, [21, 24], true],
@@ -60,6 +60,7 @@ function adjud(spec, quiet, mv, expect) {
   const g = new Game('red');
   g.board = sparse(spec);
   g.noCapturePlies = quiet;
+  g.posCounts = new Map([[positionKey(g.board, g.toPlay), 1]]);
   g.apply(mv);
   assert.equal(g.noCapturePlies, expect.quiet, 'quiet');
   assert.equal(g.status, expect.status, 'status');
@@ -72,4 +73,32 @@ adjud({ 2: 'red:dog', 7: 'red:cat', 0: 'blue:rat' }, 99, [2, 1], { quiet: 100, s
 adjud({ 42: 'red:cat', 6: 'blue:dog' }, 98, [42, 43], { quiet: 99, status: 'playing', winner: undefined, reason: '' });
 adjud({ 42: 'red:cat', 6: 'blue:dog' }, 99, [42, 43], { quiet: 100, status: 'drawn', winner: undefined, reason: 'no-capture' });
 adjud({ 42: 'red:wolf', 43: 'blue:cat', 6: 'blue:dog' }, 99, [42, 43], { quiet: 0, status: 'playing', winner: undefined, reason: '' });
+// Repetition rows (v2): cycle cat/dog back and forth; the starting position
+// (Red to move) occurs at plies 0, 4 and 8.
+{
+  const seq = [[42, 43], [6, 5], [43, 42], [5, 6], [42, 43], [6, 5], [43, 42], [5, 6]];
+  const g = new Game('red');
+  g.board = sparse({ 42: 'red:cat', 6: 'blue:dog' });
+  g.posCounts = new Map([[positionKey(g.board, g.toPlay), 1]]);
+  for (const mv of seq.slice(0, 7)) g.apply(mv);
+  assert.equal(g.noCapturePlies, 7);
+  assert.equal(g.status, 'playing');
+  assert.equal(g.reason, '');
+  g.apply(seq[7]);
+  assert.equal(g.noCapturePlies, 8);
+  assert.equal(g.status, 'drawn');
+  assert.equal(g.winner, undefined);
+  assert.equal(g.reason, 'repetition');
+  assert.equal(g.rev, 8);
+  assert.equal(g.toPlay, 'red');
+  // repetition is checked before the no-capture limit
+  const q = new Game('red');
+  q.board = sparse({ 42: 'red:cat', 6: 'blue:dog' });
+  q.noCapturePlies = 92;
+  q.posCounts = new Map([[positionKey(q.board, q.toPlay), 1]]);
+  for (const mv of seq) q.apply(mv);
+  assert.equal(q.noCapturePlies, 100);
+  assert.equal(q.status, 'drawn');
+  assert.equal(q.reason, 'repetition');
+}
 console.log('JS referee: all conformance + adjudication cases pass');

@@ -1,14 +1,14 @@
 // One-command release build:
 //   cargo builds -> Arena component -> web engine -> release/index.html
-// Writes release/jungle-muse-jungle-1.0.0.wasm, release/index.html, release/SHA256.txt
+// Writes release/jungle-muse-jungle-1.1.0.wasm, release/index.html, release/SHA256.txt
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = process.cwd();
-const ARENA_FILE = 'jungle-muse-jungle-1.0.0.wasm';
-const EXPECTED_DIGEST = 'a0936f1eee833dd11107ed581dc7c5c2f72f0612d9fc7055c93a1d2fbb0c3d63';
+const ARENA_FILE = 'jungle-muse-jungle-1.1.0.wasm';
+const EXPECTED_DIGEST = 'a457bbc009e975a9eafe5ff1f8fa40ca2548f2a689b121c8c4ed99dd0f3fdc57';
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
 function run(cmd, args, opts = {}) {
   console.log(`$ ${cmd} ${args.join(' ')}`);
@@ -20,7 +20,7 @@ function runWin(cmd, args) {
 }
 
 // 0. Rules digest guard (Milestone 1)
-const rulesBytes = readFileSync(join(ROOT, 'rules/desktop-jungle-v1.json'));
+const rulesBytes = readFileSync(join(ROOT, 'rules/desktop-jungle-v2.json'));
 const digest = sha256(rulesBytes);
 if (digest !== EXPECTED_DIGEST) {
   console.error(`rules digest mismatch: ${digest} != ${EXPECTED_DIGEST}`);

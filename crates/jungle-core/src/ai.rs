@@ -151,10 +151,15 @@ struct Searcher {
     tt: HashMap<u64, TTEntry>,
     zob: [[[u64; 8]; 2]; 63],
     side_key: u64,
+    /// Occurrences of positions in the real game plus the current search
+    /// path (keyed by position hash). A move producing a position for the
+    /// third time scores as a draw: the engine avoids it when ahead and
+    /// seeks it when behind.
+    rep: HashMap<u64, u32>,
 }
 
 impl Searcher {
-    fn new(budget: u32) -> Searcher {
+    fn new(budget: u32, game_rep: &HashMap<(Board, Side), u32>) -> Searcher {
         let mut rng = Rng::new(0x4A55_4E47);
         let mut zob = [[[0u64; 8]; 2]; 63];
         for sq in 0..63 {
@@ -164,7 +169,35 @@ impl Searcher {
                 }
             }
         }
-        Searcher { nodes: 0, budget: budget.max(1), aborted: false, tt: HashMap::new(), zob, side_key: rng.next_u64() }
+        let mut s = Searcher {
+            nodes: 0,
+            budget: budget.max(1),
+            aborted: false,
+            tt: HashMap::new(),
+            zob,
+            side_key: rng.next_u64(),
+            rep: HashMap::new(),
+        };
+        for ((b, side), count) in game_rep {
+            *s.rep.entry(s.hash(b, *side)).or_insert(0) += *count;
+        }
+        s
+    }
+    /// Would moving to `nb` (with `opp` to move) produce a position for the
+    /// third time without immobilizing the opponent? (Immobilization is a
+    /// win and is checked before repetition, so it is excluded here.)
+    fn is_third_draw(&self, nb: &Board, opp: Side) -> bool {
+        self.rep.get(&self.hash(nb, opp)).copied().unwrap_or(0) + 1 >= REPETITION_LIMIT
+            && !legal_moves(nb, opp).is_empty()
+    }
+    fn push_rep(&mut self, nb: &Board, opp: Side) {
+        *self.rep.entry(self.hash(nb, opp)).or_insert(0) += 1;
+    }
+    fn pop_rep(&mut self, nb: &Board, opp: Side) {
+        let h = self.hash(nb, opp);
+        if let Some(v) = self.rep.get_mut(&h) {
+            *v = v.saturating_sub(1);
+        }
     }
     fn hash(&self, board: &Board, side: Side) -> u64 {
         let mut h = 0u64;
@@ -229,10 +262,15 @@ impl Searcher {
             let nq = if captured { 0 } else { quiet + 1 };
             let sc = if mv.1 == den_of(side.opp()) || count_pieces(&nb, side.opp()) == 0 {
                 WIN - ply - 1
+            } else if self.is_third_draw(&nb, side.opp()) {
+                0 // third repetition draws, before the no-capture limit
             } else if nq >= 100 {
                 0
             } else {
-                -self.quiesce(&nb, side.opp(), -beta, -alpha, ply + 1, nq, qdepth - 1)
+                self.push_rep(&nb, side.opp());
+                let v = -self.quiesce(&nb, side.opp(), -beta, -alpha, ply + 1, nq, qdepth - 1);
+                self.pop_rep(&nb, side.opp());
+                v
             };
             if self.aborted {
                 return 0;
@@ -275,10 +313,15 @@ impl Searcher {
             let nq = if captured { 0 } else { quiet + 1 };
             let sc = if mv.1 == den_of(side.opp()) || count_pieces(&nb, side.opp()) == 0 {
                 WIN - ply - 1
+            } else if self.is_third_draw(&nb, side.opp()) {
+                0 // third repetition draws, before the no-capture limit
             } else if nq >= 100 {
                 0
             } else {
-                -self.negamax(&nb, side.opp(), depth - 1, -beta, -alpha, ply + 1, nq)
+                self.push_rep(&nb, side.opp());
+                let v = -self.negamax(&nb, side.opp(), depth - 1, -beta, -alpha, ply + 1, nq);
+                self.pop_rep(&nb, side.opp());
+                v
             };
             if self.aborted {
                 return 0;
@@ -319,14 +362,22 @@ impl Searcher {
             let nq = if captured { 0 } else { quiet + 1 };
             let sc = if mv.1 == den_of(side.opp()) || count_pieces(&nb, side.opp()) == 0 {
                 WIN - 1
+            } else if self.is_third_draw(&nb, side.opp()) {
+                0 // third repetition draws, before the no-capture limit
             } else if nq >= 100 {
                 0
             } else if depth <= 1 {
-                -evaluate(&nb, side.opp())
+                self.push_rep(&nb, side.opp());
+                let v = -evaluate(&nb, side.opp());
+                self.pop_rep(&nb, side.opp());
+                v
             } else {
                 // Full window per root move: ranked root scores stay exact,
                 // which difficulty weakening (Easy) and tests rely on.
-                -self.negamax(&nb, side.opp(), depth - 1, -beta, beta, 1, nq)
+                self.push_rep(&nb, side.opp());
+                let v = -self.negamax(&nb, side.opp(), depth - 1, -beta, beta, 1, nq);
+                self.pop_rep(&nb, side.opp());
+                v
             };
             if self.aborted {
                 return None;
@@ -354,8 +405,19 @@ pub struct SearchResult {
     pub ranked: Vec<((u8, u8), i32)>,
 }
 
-/// Choose a move. Deterministic for a given (board, side, budget, level, seed, quiet).
-pub fn choose_move(board: &Board, side: Side, node_budget: u32, level: Level, seed: u32, quiet: u32) -> Option<SearchResult> {
+/// Choose a move. Deterministic for a given (board, side, budget, level,
+/// seed, quiet, repetition counts). `rep` counts every position that has
+/// occurred in the game, including the current one; a move producing a
+/// position for the third time is scored as a draw inside the search.
+pub fn choose_move(
+    board: &Board,
+    side: Side,
+    node_budget: u32,
+    level: Level,
+    seed: u32,
+    quiet: u32,
+    rep: &HashMap<(Board, Side), u32>,
+) -> Option<SearchResult> {
     let moves = legal_moves(board, side);
     if moves.is_empty() {
         return None;
@@ -364,7 +426,7 @@ pub fn choose_move(board: &Board, side: Side, node_budget: u32, level: Level, se
         return Some(SearchResult { mv: moves[0], score: 0, nodes: 1, depth: 0, ranked: vec![(moves[0], 0)] });
     }
     let budget = level.effective_budget(node_budget).max(1);
-    let mut searcher = Searcher::new(budget);
+    let mut searcher = Searcher::new(budget, rep);
     let mut best_ranked: Vec<((u8, u8), i32)> = moves.iter().map(|&m| (m, 0)).collect();
     let mut best_score = 0;
     let mut completed_depth = 0;
@@ -402,8 +464,13 @@ pub fn choose_move(board: &Board, side: Side, node_budget: u32, level: Level, se
 }
 
 fn board_hash(board: &Board, side: Side) -> u64 {
-    let s = Searcher::new(1);
+    let s = Searcher::new(1, &HashMap::new());
     s.hash(board, side)
+}
+
+/// No repetition history (e.g. a fresh synthetic position counts once).
+pub fn rep_of(board: &Board, side: Side) -> HashMap<(Board, Side), u32> {
+    crate::initial_pos_counts(*board, side)
 }
 
 /// Greedy 1-ply choice used by the frozen baseline opponent (strength reference).
@@ -438,8 +505,8 @@ mod tests {
     #[test]
     fn deterministic_and_in_budget() {
         let b = opening_board();
-        let a = choose_move(&b, Side::Red, 5000, Level::Hard, 42, 0).unwrap();
-        let c = choose_move(&b, Side::Red, 5000, Level::Hard, 42, 0).unwrap();
+        let a = choose_move(&b, Side::Red, 5000, Level::Hard, 42, 0, &rep_of(&b, Side::Red)).unwrap();
+        let c = choose_move(&b, Side::Red, 5000, Level::Hard, 42, 0, &rep_of(&b, Side::Red)).unwrap();
         assert_eq!(a.mv, c.mv);
         assert!(a.nodes <= 5000, "nodes {} > budget", a.nodes);
         assert!(legal_moves(&b, Side::Red).contains(&a.mv));
@@ -451,7 +518,7 @@ mod tests {
         b[2] = Some(Piece { owner: Side::Red, kind: Animal::Cat });
         b[0] = Some(Piece { owner: Side::Blue, kind: Animal::Rat });
         b[60] = Some(Piece { owner: Side::Blue, kind: Animal::Dog });
-        let r = choose_move(&b, Side::Red, 5000, Level::Hard, 1, 0).unwrap();
+        let r = choose_move(&b, Side::Red, 5000, Level::Hard, 1, 0, &rep_of(&b, Side::Red)).unwrap();
         assert_eq!(r.mv, (2, 3));
     }
 
@@ -462,7 +529,7 @@ mod tests {
         b[43] = Some(Piece { owner: Side::Blue, kind: Animal::Elephant });
         b[6] = Some(Piece { owner: Side::Blue, kind: Animal::Dog });
         b[56] = Some(Piece { owner: Side::Red, kind: Animal::Dog });
-        let r = choose_move(&b, Side::Red, 8000, Level::Hard, 1, 0).unwrap();
+        let r = choose_move(&b, Side::Red, 8000, Level::Hard, 1, 0, &rep_of(&b, Side::Red)).unwrap();
         assert_eq!(r.mv, (42, 43));
     }
 
@@ -475,13 +542,48 @@ mod tests {
     }
 
     #[test]
+    fn seeks_third_repetition_when_losing() {
+        // Red cat@42 to move; Blue cat@52 threatens 52->59 (Red's den) and
+        // wins next ply against any Red move — except 42->43, whose resulting
+        // position has already occurred twice, so it draws immediately.
+        let mut b: Board = [None; 63];
+        b[42] = Some(Piece { owner: Side::Red, kind: Animal::Cat });
+        b[52] = Some(Piece { owner: Side::Blue, kind: Animal::Cat });
+        b[0] = Some(Piece { owner: Side::Blue, kind: Animal::Rat });
+        let mut after = b;
+        after[42] = None;
+        after[43] = Some(Piece { owner: Side::Red, kind: Animal::Cat });
+        let mut rep = rep_of(&b, Side::Red);
+        rep.insert((after, Side::Blue), 2);
+        let r = choose_move(&b, Side::Red, 8000, Level::Hard, 1, 0, &rep).unwrap();
+        assert_eq!(r.mv, (42, 43), "engine must take the repetition draw over a loss");
+    }
+
+    #[test]
+    fn avoids_third_repetition_when_winning() {
+        // Red cat@2 can win at once with 2->3 (Blue's den); 2->1 would instead
+        // produce a position for the third time and only draw.
+        let mut b: Board = [None; 63];
+        b[2] = Some(Piece { owner: Side::Red, kind: Animal::Cat });
+        b[0] = Some(Piece { owner: Side::Blue, kind: Animal::Rat });
+        b[20] = Some(Piece { owner: Side::Blue, kind: Animal::Dog });
+        let mut after = b;
+        after[2] = None;
+        after[1] = Some(Piece { owner: Side::Red, kind: Animal::Cat });
+        let mut rep = rep_of(&b, Side::Red);
+        rep.insert((after, Side::Blue), 2);
+        let r = choose_move(&b, Side::Red, 8000, Level::Hard, 1, 0, &rep).unwrap();
+        assert_eq!(r.mv, (2, 3), "engine must take the den win over a repetition draw");
+    }
+
+    #[test]
     fn full_selfplay_terminates() {
         // AI vs AI with node budgets must reach a referee result.
         let mut pos = Position::new_game(Side::Red);
         let mut seed = 7u32;
         while pos.status == Phase::Playing {
             assert!(pos.history.len() < 2000, "game did not terminate");
-            let r = choose_move(&pos.board, pos.to_play, 1500, Level::Medium, seed, pos.no_capture_plies).unwrap();
+            let r = choose_move(&pos.board, pos.to_play, 1500, Level::Medium, seed, pos.no_capture_plies, &pos.pos_counts).unwrap();
             seed = seed.wrapping_add(1);
             assert!(pos.apply(r.mv), "illegal AI move {:?}", r.mv);
         }

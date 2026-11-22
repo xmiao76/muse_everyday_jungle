@@ -73,8 +73,8 @@
         <h2>Arena entrant</h2>
         <p style="line-height:1.6;color:#3d5547">Take this exact engine into the <b>Jungle Arena</b> and pit it against other entrants in either seat.</p>
         <dl class="kv">
-          <dt>File</dt><dd id="wasmFileName">jungle-muse-jungle-1.0.0.wasm</dd>
-          <dt>Rules</dt><dd>desktop-jungle-v1<br><span style="font-family:monospace;font-size:11px" id="rulesDigest"></span></dd>
+          <dt>File</dt><dd id="wasmFileName">jungle-muse-jungle-1.1.0.wasm</dd>
+          <dt>Rules</dt><dd>desktop-jungle-v2<br><span style="font-family:monospace;font-size:11px" id="rulesDigest"></span></dd>
         </dl>
         <p style="margin:8px 0 4px"><b>SHA-256</b></p>
         <div class="hash" id="wasmHash">…</div>
@@ -88,7 +88,7 @@
   <section id="howto" class="screen" aria-label="How to play">
     <div class="card howto">
       <h2>How to play</h2>
-      <p><b>Win</b> by moving any of your animals into the <b>opponent's den</b>, or by leaving the opponent with <b>no animals</b> or <b>no legal moves</b>. If <b>100 plies</b> (one side's move = one ply) pass without a capture, the game is a <b>draw</b>.</p>
+      <p><b>Win</b> by moving any of your animals into the <b>opponent's den</b>, or by leaving the opponent with <b>no animals</b> or <b>no legal moves</b>. The game is a <b>draw</b> if the <b>same position</b> (all animals plus the side to move) occurs for the <b>third time</b>, or if <b>100 plies</b> (one side's move = one ply) pass without a capture.</p>
       <h3>Moving &amp; capturing</h3>
       <p>On your turn move one animal one square up, down, left or right. You cannot enter your <b>own den</b> or a square held by your own animal. Stronger animals capture weaker or equal ones:</p>
       <table>
@@ -146,7 +146,7 @@
 </main>
 
 <footer>
-  Muse Jungle 1.0.0 · Model muse-wonder-1.0-contributor · Code agent DeepSeek Harness · Engine Rust + WebAssembly ·
+  Muse Jungle 1.1.0 · Model muse-wonder-1.0-contributor · Code agent DeepSeek Harness · Engine Rust + WebAssembly ·
   <a href="https://github.com/qiyu0/muse-everyday-jungle" target="_blank" rel="noreferrer">github.com/qiyu0/muse-everyday-jungle</a> ·
   Original procedural artwork and synthesized sounds; no external assets.
 </footer>

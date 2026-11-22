@@ -62,7 +62,7 @@ fn parse_side(s: &str) -> Side {
 #[wasm_bindgen]
 pub fn engine_info() -> String {
     format!(
-        "{{\"title\":\"Muse Jungle\",\"gameVersion\":\"1.0.0\",\"model\":\"muse-wonder-1.0-contributor\",\"codeAgent\":\"DeepSeek Harness\",\"githubUrl\":\"https://github.com/qiyu0/muse-everyday-jungle\",\"engineVersion\":\"1.0.0\",\"runtime\":\"Rust wasm32-unknown-unknown wit-bindgen\",\"rulesId\":\"{}\",\"rulesDigest\":\"{}\"}}",
+        "{{\"title\":\"Muse Jungle\",\"gameVersion\":\"1.1.0\",\"model\":\"muse-wonder-1.0-contributor\",\"codeAgent\":\"DeepSeek Harness\",\"githubUrl\":\"https://github.com/qiyu0/muse-everyday-jungle\",\"engineVersion\":\"1.1.0\",\"runtime\":\"Rust wasm32-unknown-unknown wit-bindgen\",\"rulesId\":\"{}\",\"rulesDigest\":\"{}\"}}",
         RULES_ID, RULES_DIGEST
     )
 }
@@ -82,22 +82,35 @@ pub fn legal_moves_str(board: &str, side: &str) -> String {
         .join(";")
 }
 
-/// Apply a move; returns JSON describing the new position.
+/// Parse the standalone shell's seen-positions list: entries separated by
+/// ';', each a 63-char board string plus 'r'/'b' for the side to move. The
+/// first entry is the game's starting position and the last is the current
+/// position; together they give exact repetition counts.
+pub fn parse_seen(seen: &str, fallback_board: &Board, fallback_side: Side) -> std::collections::HashMap<(Board, Side), u32> {
+    let mut counts = std::collections::HashMap::new();
+    for entry in seen.split(';') {
+        let entry = entry.trim();
+        if entry.len() < 64 {
+            continue;
+        }
+        let (bstr, sstr) = entry.split_at(63);
+        let side = if sstr.starts_with('b') { Side::Blue } else { Side::Red };
+        *counts.entry((parse_board(bstr), side)).or_insert(0) += 1;
+    }
+    if counts.is_empty() {
+        counts = initial_pos_counts(*fallback_board, fallback_side);
+    }
+    counts
+}
+
+/// Apply a move; returns JSON describing the new position. Repetition is
+/// adjudicated from `seen` (all positions of the game so far).
 #[wasm_bindgen]
-pub fn apply_move_str(board: &str, side: &str, src: u8, dst: u8, quiet: u32) -> String {
+pub fn apply_move_str(board: &str, side: &str, src: u8, dst: u8, quiet: u32, seen: &str) -> String {
     let b = parse_board(board);
     let mover = parse_side(side);
-    let mut pos = Position {
-        board: b,
-        first_side: mover,
-        to_play: mover,
-        history: Vec::new(),
-        no_capture_plies: quiet,
-        rev: 0,
-        status: Phase::Playing,
-        winner: None,
-        reason: String::new(),
-    };
+    let mut pos = Position::from_board(b, mover, quiet);
+    pos.pos_counts = parse_seen(seen, &b, mover);
     if !pos.apply((src, dst)) {
         return "{\"ok\":false}".to_string();
     }
@@ -119,11 +132,14 @@ pub fn apply_move_str(board: &str, side: &str, src: u8, dst: u8, quiet: u32) -> 
     )
 }
 
-/// Choose a move by node budget. Returns "src,dst,nodes,score,depth".
+/// Choose a move by node budget, repetition-aware via `seen`.
+/// Returns "src,dst,nodes,score,depth".
 #[wasm_bindgen]
-pub fn choose_move_str(board: &str, side: &str, budget: u32, level: &str, seed: u32, quiet: u32) -> String {
+pub fn choose_move_str(board: &str, side: &str, budget: u32, level: &str, seed: u32, quiet: u32, seen: &str) -> String {
     let b = parse_board(board);
-    match jungle_core::ai::choose_move(&b, parse_side(side), budget, Level::from_name(level), seed, quiet) {
+    let side = parse_side(side);
+    let rep = parse_seen(seen, &b, side);
+    match jungle_core::ai::choose_move(&b, side, budget, Level::from_name(level), seed, quiet, &rep) {
         Some(r) => format!("{},{},{},{},{}", r.mv.0, r.mv.1, r.nodes, r.score, r.depth),
         None => String::new(),
     }

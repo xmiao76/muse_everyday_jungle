@@ -1,12 +1,12 @@
 {
   "name": "muse-jungle",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "Muse Jungle — Dou Shou Qi standalone web game and Jungle Arena entrant",
   "scripts": {
     "test": "cargo test --workspace && node conformance/rules.test.mjs",
-    "conformance": "node conformance/conformance.mjs release/jungle-muse-jungle-1.0.0.wasm",
+    "conformance": "node conformance/conformance.mjs release/jungle-muse-jungle-1.1.0.wasm",
     "selfplay": "node scripts/selfplay.mjs",
     "e2e": "node tests/e2e/run.mjs",
     "release": "node scripts/build-release.mjs"

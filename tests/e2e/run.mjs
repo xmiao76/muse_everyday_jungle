@@ -50,6 +50,7 @@ await page.evaluate(() => window.__MUSE_JUNGLE__.humanMove(42, 35));
 const roundMs = Date.now() - t0;
 let st = await page.evaluate(() => window.__MUSE_JUNGLE__.state);
 console.log('after human+AI round:', st.history, 'status', st.status, 'lastAiMs', st.lastAiMs, 'roundMs', roundMs);
+if (st.positionsTracked !== st.history.length + 1) throw new Error(`repetition tracking broken: ${st.positionsTracked} positions for ${st.history.length} plies`);
 if (st.status === 'playing' && st.history.length < 2) throw new Error('AI did not reply');
 if (st.lastAiMs >= 1000) throw new Error(`Hard AI exceeded 1s: ${st.lastAiMs} ms`);
 await page.screenshot({ path: 'docs/evidence/04-game-after-move.png', fullPage: true });
@@ -66,6 +67,7 @@ await page.evaluate(() => window.__MUSE_JUNGLE__.undo());
 st = await page.evaluate(() => window.__MUSE_JUNGLE__.state);
 console.log('after undo:', st.history, st.toPlay);
 if (st.history.length !== 0) throw new Error('undo did not restore opening');
+if (st.positionsTracked !== 1) throw new Error('undo did not truncate seen positions');
 
 // Download Arena wasm: must be byte-identical to committed release file
 const [download] = await Promise.all([
@@ -75,10 +77,10 @@ const [download] = await Promise.all([
 const dlPath = join(process.cwd(), 'build/downloaded.wasm');
 await download.saveAs(dlPath);
 const dlHash = createHash('sha256').update(readFileSync(dlPath)).digest('hex');
-const relHash = createHash('sha256').update(readFileSync('release/jungle-muse-jungle-1.0.0.wasm')).digest('hex');
+const relHash = createHash('sha256').update(readFileSync('release/jungle-muse-jungle-1.1.0.wasm')).digest('hex');
 console.log(`downloaded sha256=${dlHash}\nrelease    sha256=${relHash}`);
 if (dlHash !== relHash) throw new Error('downloaded wasm differs from release file');
-if (download.suggestedFilename() !== 'jungle-muse-jungle-1.0.0.wasm') throw new Error('bad download filename: ' + download.suggestedFilename());
+if (download.suggestedFilename() !== 'jungle-muse-jungle-1.1.0.wasm') throw new Error('bad download filename: ' + download.suggestedFilename());
 
 // AI vs AI full game (Medium) to a terminal result
 await page.evaluate(() => {

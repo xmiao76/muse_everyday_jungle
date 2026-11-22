@@ -1,18 +1,18 @@
 'use strict';
 /* Muse Jungle standalone shell. Build tokens are replaced by scripts/build-release.mjs. */
-const ARENA_FILENAME = 'jungle-muse-jungle-1.0.0.wasm';
+const ARENA_FILENAME = 'jungle-muse-jungle-1.1.0.wasm';
 const ARENA_WASM_B64 = '__ARENA_WASM_B64__';
 const ARENA_SHA256 = '__ARENA_SHA256__';
 const WORKER_SRC = __WORKER_SRC_JSON__;
 const ENGINE_GLUE_SRC = __ENGINE_GLUE_JSON__;
 const ENGINE_WASM_B64 = '__ENGINE_WASM_B64__';
 const META = {
-  title: 'Muse Jungle', gameVersion: '1.0.0',
+  title: 'Muse Jungle', gameVersion: '1.1.0',
   model: 'muse-wonder-1.0-contributor', codeAgent: 'DeepSeek Harness',
   githubUrl: 'https://github.com/qiyu0/muse-everyday-jungle',
-  engineVersion: '1.0.0', runtime: 'Rust wasm32-unknown-unknown wit-bindgen',
-  rulesId: 'desktop-jungle-v1',
-  rulesDigest: 'a0936f1eee833dd11107ed581dc7c5c2f72f0612d9fc7055c93a1d2fbb0c3d63',
+  engineVersion: '1.1.0', runtime: 'Rust wasm32-unknown-unknown wit-bindgen',
+  rulesId: 'desktop-jungle-v2',
+  rulesDigest: 'a457bbc009e975a9eafe5ff1f8fa40ca2548f2a689b121c8c4ed99dd0f3fdc57',
 };
 const KIND_BY_CHAR = { R: 'Rat', C: 'Cat', D: 'Dog', W: 'Wolf', P: 'Leopard', T: 'Tiger', L: 'Lion', E: 'Elephant' };
 const RANK_BY_NAME = { Rat: 1, Cat: 2, Dog: 3, Wolf: 4, Leopard: 5, Tiger: 6, Lion: 7, Elephant: 8 };
@@ -80,8 +80,8 @@ class EngineClient {
     switch (type) {
       case 'init': return Promise.resolve(JSON.parse(w.engine_info()));
       case 'legal': return Promise.resolve(w.legal_moves_str(payload.board, payload.side));
-      case 'apply': return Promise.resolve(JSON.parse(w.apply_move_str(payload.board, payload.side, payload.src, payload.dst, payload.quiet)));
-      case 'choose': return Promise.resolve(w.choose_move_str(payload.board, payload.side, payload.budget, payload.level, payload.seed >>> 0, payload.quiet));
+      case 'apply': return Promise.resolve(JSON.parse(w.apply_move_str(payload.board, payload.side, payload.src, payload.dst, payload.quiet, payload.seen || '')));
+      case 'choose': return Promise.resolve(w.choose_move_str(payload.board, payload.side, payload.budget, payload.level, payload.seed >>> 0, payload.quiet, payload.seen || ''));
       case 'opening': return Promise.resolve(w.opening_board_str());
       default: return Promise.reject(new Error('bad type'));
     }
@@ -91,16 +91,16 @@ class EngineClient {
     if (!s) return [];
     return s.split(';').map((p) => p.split(',').map(Number));
   }
-  async chooseTimed(board, side, level, seed, quiet) {
+  async chooseTimed(board, side, level, seed, quiet, seen) {
     if (level !== 'hard') {
       const budget = level === 'easy' ? 250 : 5000;
-      const out = await this.request('choose', { board, side, budget, level, seed, quiet });
+      const out = await this.request('choose', { board, side, budget, level, seed, quiet, seen });
       return parseChoose(out);
     }
     // Hard: 1-second wall-clock ceiling from this request. Re-search with a
     // calibrated node budget so the final search finishes inside ~880 ms.
     const deadline = Date.now() + 880;
-    let out = await this.request('choose', { board, side, budget: 2000, level, seed, quiet });
+    let out = await this.request('choose', { board, side, budget: 2000, level, seed, quiet, seen });
     let best = parseChoose(out);
     if (!best) return best;
     let elapsed = Date.now() - (deadline - 880);
@@ -109,7 +109,7 @@ class EngineClient {
       const remaining = deadline - Date.now();
       if (remaining > 120) {
         const budget = Math.max(2000, Math.floor(rate * remaining * 0.92));
-        out = await this.request('choose', { board, side, budget, level, seed, quiet });
+        out = await this.request('choose', { board, side, budget, level, seed, quiet, seen });
         const second = parseChoose(out);
         if (second) best = second;
       }
@@ -151,6 +151,7 @@ const S = {
   mode: 'human', difficulty: 'hard', firstMover: 'human', // human|ai meaning for human mode
   boardStr: '', board: Array(63).fill(null), toPlay: 'red', firstSide: 'red',
   history: [], // {src,dst,mover,animal,captured,boardBefore,quietBefore,toPlayBefore}
+  positions: [], // seen positions "boardStr+r|b": start + after every move (repetition counts)
   quiet: 0, status: 'playing', winner: null, reason: '',
   selected: null, legalForSelected: [], legalCache: [], flipped: false,
   aiThinking: false, generation: 0, aiVsAiRunning: false, humanSide: 'red',
@@ -331,7 +332,7 @@ function updateUI() {
   drawBoard();
 }
 function reasonText(r) {
-  return { den: 'entered the den', elimination: 'captured every opposing animal', immobilization: 'opponent has no legal moves', 'no-capture': '100 plies without a capture', timeout: 'timeout', trap: 'engine fault', 'invalid-move': 'invalid move' }[r] || r;
+  return { den: 'entered the den', elimination: 'captured every opposing animal', immobilization: 'opponent has no legal moves', repetition: 'the same position occurred for the third time', 'no-capture': '100 plies without a capture', timeout: 'timeout', trap: 'engine fault', 'invalid-move': 'invalid move' }[r] || r;
 }
 
 async function refreshLegal() {
@@ -341,8 +342,9 @@ async function refreshLegal() {
 async function doApply(src, dst, animate = true) {
   const piece = S.board[src];
   const capturedPiece = S.board[dst];
-  const res = await engine.request('apply', { board: S.boardStr, side: S.toPlay, src, dst, quiet: S.quiet });
+  const res = await engine.request('apply', { board: S.boardStr, side: S.toPlay, src, dst, quiet: S.quiet, seen: S.positions.join(';') });
   if (!res.ok) return false;
+  S.positions.push(res.board + (res.next === 'blue' ? 'b' : 'r'));
   const rec = {
     src, dst, mover: S.toPlay, animal: piece.kind, captured: capturedPiece ? capturedPiece.kind : null,
     boardBefore: S.boardStr, quietBefore: S.quiet, toPlayBefore: S.toPlay,
@@ -367,7 +369,7 @@ async function aiTurn(gen) {
   S.aiThinking = true; updateUI();
   try {
     const t0 = Date.now();
-    const choice = await engine.chooseTimed(S.boardStr, S.toPlay, S.difficulty, S.seed + S.history.length * 7919, S.quiet);
+    const choice = await engine.chooseTimed(S.boardStr, S.toPlay, S.difficulty, S.seed + S.history.length * 7919, S.quiet, S.positions.join(';'));
     if (gen !== S.generation || S.status !== 'playing') return; // stale reply suppressed
     if (!choice) { S.aiThinking = false; updateUI(); return; }
     S.aiThinking = false;
@@ -407,6 +409,7 @@ async function startGame() {
     S.flipped = false;
   }
   S.history = []; S.quiet = 0; S.status = 'playing'; S.winner = null; S.reason = '';
+  S.positions = [S.boardStr + (S.toPlay === 'blue' ? 'b' : 'r')];
   S.selected = null; S.legalForSelected = []; S.aiThinking = false;
   $('flipBtn').textContent = S.flipped ? 'Unflip board' : 'Flip board';
   await refreshLegal();
@@ -426,6 +429,7 @@ function undo() {
   for (let i = 0; i < steps; i++) target = S.history.pop();
   if (!target) return;
   S.boardStr = target.boardBefore; S.board = decodeBoard(S.boardStr);
+  S.positions.length = S.history.length + 1; // drop the undone positions too
   S.quiet = target.quietBefore; S.toPlay = target.toPlayBefore;
   S.status = 'playing'; S.winner = null; S.reason = '';
   S.selected = null; S.legalForSelected = [];
@@ -532,7 +536,7 @@ async function boot() {
   show('menu');
 }
 window.__MUSE_JUNGLE__ = {
-  get state() { return { boardStr: S.boardStr, toPlay: S.toPlay, status: S.status, winner: S.winner, reason: S.reason, history: S.history.map((h) => [h.src, h.dst]), quiet: S.quiet, engineMode: engine.mode, mode: S.mode, difficulty: S.difficulty, lastAiMs: S.lastAiMs || 0, flipped: S.flipped }; },
+  get state() { return { boardStr: S.boardStr, toPlay: S.toPlay, status: S.status, winner: S.winner, reason: S.reason, history: S.history.map((h) => [h.src, h.dst]), quiet: S.quiet, engineMode: engine.mode, mode: S.mode, difficulty: S.difficulty, lastAiMs: S.lastAiMs || 0, flipped: S.flipped, positionsTracked: S.positions.length }; },
   startGame, undo,
   setOptions(o) { Object.assign(S, o); },
   async humanMove(src, dst) {

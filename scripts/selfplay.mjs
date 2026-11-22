@@ -8,7 +8,7 @@ import { Game, legalMoves } from '../conformance/rules.mjs';
 const GAMES = Number(process.argv[2] || 40);
 const BUDGET = Number(process.argv[3] || 20000);
 
-const release = await loadInstance('release/jungle-muse-jungle-1.0.0.wasm', 'strength-release');
+const release = await loadInstance('release/jungle-muse-jungle-1.1.0.wasm', 'strength-release');
 const baseline = await loadInstance('build/baseline-opponent.wasm', 'strength-baseline');
 
 function rng(seed) {

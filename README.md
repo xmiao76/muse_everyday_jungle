@@ -1,35 +1,43 @@
 # Muse Jungle
 
+Rules release 1.1.0 plays **desktop-jungle-v2**, which adds the
+third-repetition draw over 1.0.0 (`desktop-jungle-v1`, no repetition draw);
+the two rulesets are not interchangeable, so 1.1.0 is a new Arena entrant.
+
 A Jungle (Dou Shou Qi) game you can play in a browser, plus a WebAssembly
 entrant for the **Jungle Arena**. Race your animals across the rivers, dodge
 the traps, and enter the rival den — the rat swims, the lion leaps, and even
 the elephant fears the rat.
 
 - **Play now, no build:** open [`release/index.html`](release/index.html) in a browser (even via `file://`). It is one self-contained file — engine, styles and the Arena binary are inlined, no server or network needed.
-- **Arena entrant:** [`release/jungle-muse-jungle-1.0.0.wasm`](release/jungle-muse-jungle-1.0.0.wasm) — upload it on the Jungle Arena's Upload page, wait for every admission stage to pass, then pick **Play in left seat** or **Play in right seat**.
+- **Arena entrant:** [`release/jungle-muse-jungle-1.1.0.wasm`](release/jungle-muse-jungle-1.1.0.wasm) — upload it on the Jungle Arena's Upload page, wait for every admission stage to pass, then pick **Play in left seat** or **Play in right seat**.
 - **Live URL:** not deployed in this scope (local verified release). To deploy: `wrangler pages deploy release` or Cloudflare Pages Git integration serving `release/`.
 
 | | |
 |---|---|
-| Title / version | Muse Jungle · game 1.0.0 · engine 1.0.0 |
+| Title / version | Muse Jungle · game 1.1.0 · engine 1.1.0 |
 | Model | muse-wonder-1.0-contributor |
 | Code agent | DeepSeek Harness |
 | Runtime | Rust `wasm32-unknown-unknown` + wit-bindgen (component); Rust + wasm-bindgen (standalone engine in a Web Worker, main-thread fallback) |
-| Rules | `desktop-jungle-v1` · digest `a0936f1eee833dd11107ed581dc7c5c2f72f0612d9fc7055c93a1d2fbb0c3d63` |
+| Rules | `desktop-jungle-v2` · digest `a457bbc009e975a9eafe5ff1f8fa40ca2548f2a689b121c8c4ed99dd0f3fdc57` |
 | Source | https://github.com/qiyu0/muse-everyday-jungle |
 
 Release hashes are in [`release/SHA256.txt`](release/SHA256.txt) and were
 verified at build time:
 
 ```
-2792fbd0b60a20e508a3b49896d12eb0ce402159b2f52a9376306dc0805b3b21  jungle-muse-jungle-1.0.0.wasm
-3c65b992194893f242004493543f07c11a7a6415cbb90718a94007a8c3047674  index.html
+578bd0630442b0ca0b11686fbd1143be58c8a1362abc8d996ec90e2467ff64e5  jungle-muse-jungle-1.1.0.wasm
+1cbf86bf666fc94e94e1ea7ad046383db6da40d713e597668d6b570d1b490de6  index.html
 ```
 
 ## How to play
 
 Win by entering the **opponent's den**, or by leaving the opponent with no
-animals or no legal moves. 100 plies without a capture is a draw. Animals
+animals or no legal moves. The game is drawn when the same position (all 63
+squares plus the side to move) occurs for the third time, or after 100 plies
+without a capture. Terminal order: den, elimination, immobilization,
+repetition, no-capture. The engine knows the repetition counts — it avoids
+a third repetition when ahead and seeks it when behind. Animals
 move one orthogonal square and capture equal or weaker ranks
 (Rat 1 · Cat 2 · Dog 3 · Wolf 4 · Leopard 5 · Tiger 6 · Lion 7 · Elephant 8),
 except the rat beats the elephant and the elephant cannot take the rat.
@@ -54,7 +62,7 @@ a 1-second wall-clock deadline and returns the deepest completed move
 One Rust core is shared by every build, so rules and strategy cannot drift:
 
 ```
-crates/jungle-core        rules (desktop-jungle-v1), alpha-beta AI, RGBA renderer
+crates/jungle-core        rules (desktop-jungle-v2), alpha-beta AI, RGBA renderer
 crates/jungle-arena       Arena component (wit-bindgen, imports only display)
 crates/jungle-web-engine  standalone engine (wasm-bindgen) run in a Web Worker
 crates/fixture-opponent   test opponent: legal index 0, distinct board
@@ -62,7 +70,7 @@ crates/baseline-opponent  frozen greedy 1-ply engine (strength reference)
 apps/web                  standalone shell (menu/board/history/audio, Canvas)
 conformance/              jco-based admission + full-match host, JS referee
 wit/jungle.wit            the Arena contract, verbatim
-rules/desktop-jungle-v1.json  canonical rules profile (digest-guarded)
+rules/desktop-jungle-v2.json  canonical rules profile (digest-guarded)
 ```
 
 The AI is a deterministic negamax alpha-beta search with iterative
@@ -94,7 +102,7 @@ node tests/parity.mjs                     # web engine vs component parity
 node scripts/selfplay.mjs 40 20000        # strength vs greedy baseline
 node scripts/render-frames.mjs            # Arena frame PNGs -> docs/evidence
 node tests/e2e/run.mjs                    # browser E2E (system Chrome/Edge)
-wasm-tools component wit release/jungle-muse-jungle-1.0.0.wasm   # inspect world
+wasm-tools component wit release/jungle-muse-jungle-1.1.0.wasm   # inspect world
 ```
 
 Local development: build with `pnpm run release`, then open
@@ -104,7 +112,7 @@ is the product). Test evidence, screenshots and the strength report live in
 
 ## Release
 
-`release/index.html` and `release/jungle-muse-jungle-1.0.0.wasm` are
+`release/index.html` and `release/jungle-muse-jungle-1.1.0.wasm` are
 committed together; a fresh clone can play and upload with no build step.
 Keep the title `Muse Jungle` identical across releases and bump
 `game-version` for each new entrant. Live Arena upload (milestone 6) is a

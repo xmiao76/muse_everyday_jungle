@@ -49,6 +49,26 @@ fn to_level(l: WLevel) -> Level {
     }
 }
 
+/// Repetition counts for this snapshot, rebuilt by replaying the game from
+/// the opening (`first-side` + complete `history`, as the Arena supplies).
+/// If the replay does not land exactly on the snapshot (should not happen in
+/// a real match), fall back to counting only the current position once.
+fn rep_counts_of(state: &Snapshot, board: &Board, side: Side) -> std::collections::HashMap<(Board, Side), u32> {
+    let mut pos = Position::new_game(to_side(state.first_side));
+    let mut ok = true;
+    for m in &state.history {
+        if !pos.apply((m.src, m.dst)) {
+            ok = false;
+            break;
+        }
+    }
+    if ok && pos.board == *board && pos.to_play == side {
+        pos.pos_counts
+    } else {
+        initial_pos_counts(*board, side)
+    }
+}
+
 fn board_of(state: &Snapshot) -> Board {
     let mut b: Board = [None; 63];
     for (i, cell) in state.board.iter().take(63).enumerate() {
@@ -65,11 +85,11 @@ impl Guest for Component {
     fn info() -> Metadata {
         Metadata {
             title: "Muse Jungle".to_string(),
-            game_version: "1.0.0".to_string(),
+            game_version: "1.1.0".to_string(),
             model: "muse-wonder-1.0-contributor".to_string(),
             code_agent: "DeepSeek Harness".to_string(),
             github_url: "https://github.com/qiyu0/muse-everyday-jungle".to_string(),
-            engine_version: "1.0.0".to_string(),
+            engine_version: "1.1.0".to_string(),
             runtime: "Rust wasm32-unknown-unknown wit-bindgen".to_string(),
             rules_id: RULES_ID.to_string(),
             rules_digest: RULES_DIGEST.to_string(),
@@ -96,6 +116,7 @@ impl Guest for Component {
         });
         let board = board_of(&state);
         let side = to_side(state.to_play);
+        let rep = rep_counts_of(&state, &board, side);
         // Prefer the engine's choice; the returned index is always into the
         // exact list supplied by the referee.
         if let Some(result) = jungle_core::ai::choose_move(
@@ -105,6 +126,7 @@ impl Guest for Component {
             level,
             seed,
             state.no_capture_plies,
+            &rep,
         ) {
             for (i, m) in legal.iter().enumerate() {
                 if m.src == result.mv.0 && m.dst == result.mv.1 {

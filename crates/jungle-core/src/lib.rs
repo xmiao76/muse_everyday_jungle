@@ -1,4 +1,4 @@
-//! Jungle (Dou Shou Qi) — desktop-jungle-v1 rules, AI and renderer.
+//! Jungle (Dou Shou Qi) — desktop-jungle-v2 rules, AI and renderer.
 //! Shared verbatim by the standalone web engine and the Arena component.
 
 pub mod ai;
@@ -91,8 +91,10 @@ pub const RED_DEN: u8 = 59;
 pub const BLUE_DEN: u8 = 3;
 pub const RED_TRAPS: [u8; 3] = [52, 58, 60];
 pub const BLUE_TRAPS: [u8; 3] = [2, 4, 10];
-pub const RULES_ID: &str = "desktop-jungle-v1";
-pub const RULES_DIGEST: &str = "a0936f1eee833dd11107ed581dc7c5c2f72f0612d9fc7055c93a1d2fbb0c3d63";
+pub const RULES_ID: &str = "desktop-jungle-v2";
+pub const RULES_DIGEST: &str = "a457bbc009e975a9eafe5ff1f8fa40ca2548f2a689b121c8c4ed99dd0f3fdc57";
+/// Occurrences of one position (board + side to move) that end the game.
+pub const REPETITION_LIMIT: u32 = 3;
 
 pub fn den_of(side: Side) -> u8 {
     match side {
@@ -303,12 +305,24 @@ pub struct Position {
     pub status: Phase,
     pub winner: Option<Side>,
     pub reason: String,
+    /// Occurrence count of every position (all 63 squares + side to move)
+    /// seen in this game, starting with the initial position. A committed
+    /// move producing a position for the third time draws (repetition).
+    pub pos_counts: std::collections::HashMap<(Board, Side), u32>,
+}
+
+/// Count the starting position of a game / synthetic position once.
+pub fn initial_pos_counts(board: Board, to_play: Side) -> std::collections::HashMap<(Board, Side), u32> {
+    let mut m = std::collections::HashMap::new();
+    m.insert((board, to_play), 1);
+    m
 }
 
 impl Position {
     pub fn new_game(first: Side) -> Position {
+        let board = opening_board();
         Position {
-            board: opening_board(),
+            board,
             first_side: first,
             to_play: first,
             history: Vec::new(),
@@ -317,7 +331,27 @@ impl Position {
             status: Phase::Playing,
             winner: None,
             reason: String::new(),
+            pos_counts: initial_pos_counts(board, first),
         }
+    }
+    /// A synthetic position: its given board counts as the first occurrence.
+    pub fn from_board(board: Board, to_play: Side, no_capture_plies: u32) -> Position {
+        Position {
+            board,
+            first_side: to_play,
+            to_play,
+            history: Vec::new(),
+            no_capture_plies,
+            rev: 0,
+            status: Phase::Playing,
+            winner: None,
+            reason: String::new(),
+            pos_counts: initial_pos_counts(board, to_play),
+        }
+    }
+    /// How many times `board` with `side` to move has occurred in this game.
+    pub fn occurrences(&self, board: &Board, side: Side) -> u32 {
+        self.pos_counts.get(&(*board, side)).copied().unwrap_or(0)
     }
     /// Apply a legal move for `to_play`. Returns false if illegal / game over.
     pub fn apply(&mut self, mv: (u8, u8)) -> bool {
@@ -336,7 +370,13 @@ impl Position {
         self.no_capture_plies = if captured { 0 } else { self.no_capture_plies + 1 };
         let opp = mover.opp();
         self.to_play = opp; // even in terminal snapshot
-        // terminal order: den, elimination, immobilization, no-capture
+        // Record the produced position (board + side to move) before adjudication.
+        let produced_count = {
+            let entry = self.pos_counts.entry((self.board, opp)).or_insert(0);
+            *entry += 1;
+            *entry
+        };
+        // terminal order: den, elimination, immobilization, repetition, no-capture
         if mv.1 == den_of(opp) {
             self.status = Phase::Won;
             self.winner = Some(mover);
@@ -349,6 +389,10 @@ impl Position {
             self.status = Phase::Won;
             self.winner = Some(mover);
             self.reason = "immobilization".to_string();
+        } else if produced_count >= REPETITION_LIMIT {
+            self.status = Phase::Drawn;
+            self.winner = None;
+            self.reason = "repetition".to_string();
         } else if self.no_capture_plies >= 100 {
             self.status = Phase::Drawn;
             self.winner = None;
@@ -496,53 +540,62 @@ mod tests {
     #[test]
     fn adjudication_rows() {
         // den (quiet 99 -> 100 but den wins first)
-        let mut p = Position {
-            board: board_from(&[("red", "cat", 2), ("blue", "rat", 0)]),
-            first_side: Side::Red, to_play: Side::Red, history: vec![], no_capture_plies: 99, rev: 0,
-            status: Phase::Playing, winner: None, reason: String::new(),
-        };
+        let mut p = Position::from_board(board_from(&[("red", "cat", 2), ("blue", "rat", 0)]), Side::Red, 99);
         assert!(p.apply((2, 3)));
         assert_eq!((p.no_capture_plies, p.status, p.winner, p.reason.as_str()), (100, Phase::Won, Some(Side::Red), "den"));
         // elimination (capture resets)
-        let mut p2 = Position {
-            board: board_from(&[("red", "rat", 42), ("blue", "elephant", 43)]),
-            first_side: Side::Red, to_play: Side::Red, history: vec![], no_capture_plies: 99, rev: 0,
-            status: Phase::Playing, winner: None, reason: String::new(),
-        };
+        let mut p2 = Position::from_board(board_from(&[("red", "rat", 42), ("blue", "elephant", 43)]), Side::Red, 99);
         assert!(p2.apply((42, 43)));
         assert_eq!((p2.no_capture_plies, p2.status, p2.reason.as_str()), (0, Phase::Won, "elimination"));
         // immobilization beats no-capture draw
-        let mut p3 = Position {
-            board: board_from(&[("red", "dog", 2), ("red", "cat", 7), ("blue", "rat", 0)]),
-            first_side: Side::Red, to_play: Side::Red, history: vec![], no_capture_plies: 99, rev: 0,
-            status: Phase::Playing, winner: None, reason: String::new(),
-        };
+        let mut p3 = Position::from_board(board_from(&[("red", "dog", 2), ("red", "cat", 7), ("blue", "rat", 0)]), Side::Red, 99);
         assert!(p3.apply((2, 1)));
         assert_eq!((p3.no_capture_plies, p3.status, p3.winner, p3.reason.as_str()), (100, Phase::Won, Some(Side::Red), "immobilization"));
         // still playing 98 -> 99
-        let mut p4 = Position {
-            board: board_from(&[("red", "cat", 42), ("blue", "dog", 6)]),
-            first_side: Side::Red, to_play: Side::Red, history: vec![], no_capture_plies: 98, rev: 0,
-            status: Phase::Playing, winner: None, reason: String::new(),
-        };
+        let mut p4 = Position::from_board(board_from(&[("red", "cat", 42), ("blue", "dog", 6)]), Side::Red, 98);
         assert!(p4.apply((42, 43)));
         assert_eq!((p4.no_capture_plies, p4.status, p4.reason.as_str()), (99, Phase::Playing, ""));
         // drawn 99 -> 100
-        let mut p5 = Position {
-            board: board_from(&[("red", "cat", 42), ("blue", "dog", 6)]),
-            first_side: Side::Red, to_play: Side::Red, history: vec![], no_capture_plies: 99, rev: 0,
-            status: Phase::Playing, winner: None, reason: String::new(),
-        };
+        let mut p5 = Position::from_board(board_from(&[("red", "cat", 42), ("blue", "dog", 6)]), Side::Red, 99);
         assert!(p5.apply((42, 43)));
         assert_eq!((p5.no_capture_plies, p5.status, p5.reason.as_str()), (100, Phase::Drawn, "no-capture"));
         // capture at 99 resets, still playing
-        let mut p6 = Position {
-            board: board_from(&[("red", "wolf", 42), ("blue", "cat", 43), ("blue", "dog", 6)]),
-            first_side: Side::Red, to_play: Side::Red, history: vec![], no_capture_plies: 99, rev: 0,
-            status: Phase::Playing, winner: None, reason: String::new(),
-        };
+        let mut p6 = Position::from_board(board_from(&[("red", "wolf", 42), ("blue", "cat", 43), ("blue", "dog", 6)]), Side::Red, 99);
         assert!(p6.apply((42, 43)));
         assert_eq!((p6.no_capture_plies, p6.status, p6.reason.as_str()), (0, Phase::Playing, ""));
+    }
+
+    #[test]
+    fn repetition_rows() {
+        let seq: [(u8, u8); 8] = [(42, 43), (6, 5), (43, 42), (5, 6), (42, 43), (6, 5), (43, 42), (5, 6)];
+        // seven plies: no position has occurred three times yet
+        let mut p = Position::from_board(board_from(&[("red", "cat", 42), ("blue", "dog", 6)]), Side::Red, 0);
+        for mv in &seq[..7] {
+            assert!(p.apply(*mv), "ply {mv:?} must be legal");
+        }
+        assert_eq!((p.no_capture_plies, p.status, p.reason.as_str()), (7, Phase::Playing, ""));
+        assert_eq!(p.rev, 7);
+        // eighth ply recreates the starting position (Red to move) a third time
+        assert!(p.apply(seq[7]));
+        assert_eq!((p.no_capture_plies, p.status, p.winner, p.reason.as_str()), (8, Phase::Drawn, None, "repetition"));
+        assert_eq!(p.rev, 8);
+        assert_eq!(p.to_play, Side::Red);
+        assert_eq!(p.occurrences(&p.board, Side::Red), 3);
+        // repetition is checked before the 100-ply no-capture limit
+        let mut q = Position::from_board(board_from(&[("red", "cat", 42), ("blue", "dog", 6)]), Side::Red, 92);
+        for mv in &seq {
+            assert!(q.apply(*mv));
+        }
+        assert_eq!((q.no_capture_plies, q.status, q.reason.as_str()), (100, Phase::Drawn, "repetition"));
+    }
+
+    #[test]
+    fn capture_cannot_repeat_position() {
+        // A capture reduces the piece count, so the produced position is new.
+        let mut p = Position::from_board(board_from(&[("red", "wolf", 42), ("blue", "cat", 43), ("blue", "dog", 6)]), Side::Red, 0);
+        assert!(p.apply((42, 43)));
+        assert_eq!(p.occurrences(&p.board, Side::Blue), 1);
+        assert_eq!(p.status, Phase::Playing);
     }
 
 }

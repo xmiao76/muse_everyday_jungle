@@ -7,7 +7,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { Game, legalMoves } from './rules.mjs';
 import { loadInstance, playMatch } from './host.mjs';
 
-const wasmPath = process.argv[2] || 'release/jungle-muse-jungle-1.0.0.wasm';
+const wasmPath = process.argv[2] || 'release/jungle-muse-jungle-1.1.0.wasm';
 const fixturePath = 'build/fixture-opponent.wasm';
 const bytes = readFileSync(wasmPath);
 const sha = createHash('sha256').update(bytes).digest('hex');
@@ -46,8 +46,8 @@ const inst = await loadInstance(wasmPath, 'release');
 console.log(`5 transpilation OK via @bytecodealliance/jco-transpile 0.24.0 (${Date.now() - t0} ms)`);
 
 const meta = inst.info();
-assert.equal(meta.rulesId, 'desktop-jungle-v1');
-assert.equal(meta.rulesDigest, 'a0936f1eee833dd11107ed581dc7c5c2f72f0612d9fc7055c93a1d2fbb0c3d63');
+assert.equal(meta.rulesId, 'desktop-jungle-v2');
+assert.equal(meta.rulesDigest, 'a457bbc009e975a9eafe5ff1f8fa40ca2548f2a689b121c8c4ed99dd0f3fdc57');
 for (const [k, v] of Object.entries(meta)) {
   assert.equal(typeof v, 'string', k);
   assert.ok(v.length <= 160, `${k} longer than 160 chars`);
@@ -114,7 +114,7 @@ async function freshPair() {
   const r = playMatch(a, b, { seed: 20261120, budget: 20000 });
   console.log('match release vs itself:', r);
   assert.ok(['won', 'drawn'].includes(r.status), 'self-play must end in a referee result');
-  assert.ok(['den', 'elimination', 'immobilization', 'no-capture'].includes(r.reason), `bad reason ${r.reason}`);
+  assert.ok(['den', 'elimination', 'immobilization', 'repetition', 'no-capture'].includes(r.reason), `bad reason ${r.reason}`);
 }
 console.log('\nALL CONFORMANCE CHECKS PASS');
 console.log(`sha256=${sha} size=${statSync(wasmPath).size}`);

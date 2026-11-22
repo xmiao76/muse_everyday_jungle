@@ -39,7 +39,7 @@ export function rgbaToPng(width, height, rgba) {
 }
 
 mkdirSync('docs/evidence', { recursive: true });
-const inst = await loadInstance('release/jungle-muse-jungle-1.0.0.wasm', 'frame-evidence');
+const inst = await loadInstance('release/jungle-muse-jungle-1.1.0.wasm', 'frame-evidence');
 inst.init({ seat: 'red', difficulty: 'medium', seed: 1 });
 const g = new Game('red');
 const opening = g.snapshot();

@@ -1,4 +1,4 @@
-# Strength report — Muse Jungle 1.0.0
+# Strength report — Muse Jungle 1.1.0 (desktop-jungle-v2)
 
 Engine: deterministic negamax alpha-beta with iterative deepening, Zobrist
 transposition table (move ordering), capture quiescence, and a hand-tuned
@@ -14,12 +14,15 @@ colours swapped every game, first 6 plies sampled per game so all 40 games
 are distinct positions):
 
 ```
-release (medium, alpha-beta) vs baseline (greedy 1-ply): W34 D2 L4 in 40 games at 20000 nodes
-score 87.5%  Wilson 95% CI [73.9%, 94.5%]
-elapsed 6.7s
+release (medium, alpha-beta) vs baseline (greedy 1-ply): W35 D1 L4 in 40 games at 20000 nodes
+score 88.8%  Wilson 95% CI [75.4%, 95.3%]
+elapsed 7.6s
 ```
 
-Spot check without randomised openings (deterministic pair): 40/40 wins.
+The search is repetition-aware under v2: unit tests verify it takes an
+immediate third-repetition draw over a forced loss and a den win over a
+repetition draw. Spot check without randomised openings (deterministic
+pair): 40/40 wins under v1 rules.
 
 ## Self-play sanity
 

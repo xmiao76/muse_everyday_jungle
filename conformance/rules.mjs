@@ -1,4 +1,4 @@
-// Independent JS referee for desktop-jungle-v1 (mirrors jungle_prompt.md).
+// Independent JS referee for desktop-jungle-v2 (mirrors jungle_prompt.md).
 // Used by the conformance host to referee component matches; deliberately
 // separate code from the Rust core so parity failures are detectable.
 export const WATER = new Set([22, 23, 25, 26, 29, 30, 32, 33, 36, 37, 39, 40]);
@@ -86,6 +86,10 @@ export function legalMoves(board, side) {
   return out.filter((m, i) => i === 0 || m[0] !== out[i - 1][0] || m[1] !== out[i - 1][1]);
 }
 
+export function positionKey(board, toPlay) {
+  return board.map((p) => (p ? (p.owner === 'red' ? 'R' : 'B') + p.kind : '.')).join('') + '|' + toPlay;
+}
+
 export class Game {
   constructor(first = 'red') {
     this.board = openingBoard();
@@ -97,6 +101,8 @@ export class Game {
     this.status = 'playing';
     this.winner = undefined;
     this.reason = '';
+    // Repetition (v2): count the starting position and every produced one.
+    this.posCounts = new Map([[positionKey(this.board, this.toPlay), 1]]);
   }
   snapshot() {
     return {
@@ -123,9 +129,14 @@ export class Game {
     this.noCapturePlies = captured ? 0 : this.noCapturePlies + 1;
     const o = opp(mover);
     this.toPlay = o;
+    const key = positionKey(this.board, o);
+    const produced = (this.posCounts.get(key) || 0) + 1;
+    this.posCounts.set(key, produced);
+    // terminal order: den, elimination, immobilization, repetition, no-capture
     if (dst === DEN[o]) { this.status = 'won'; this.winner = mover; this.reason = 'den'; }
     else if (!this.board.some((p) => p?.owner === o)) { this.status = 'won'; this.winner = mover; this.reason = 'elimination'; }
     else if (legalMoves(this.board, o).length === 0) { this.status = 'won'; this.winner = mover; this.reason = 'immobilization'; }
+    else if (produced >= 3) { this.status = 'drawn'; this.winner = undefined; this.reason = 'repetition'; }
     else if (this.noCapturePlies >= 100) { this.status = 'drawn'; this.winner = undefined; this.reason = 'no-capture'; }
   }
 }

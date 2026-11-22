@@ -21,8 +21,8 @@ self.onmessage = async (ev) => {
     let result;
     if (msg.type === 'init') result = JSON.parse(wasm_bindgen.engine_info());
     else if (msg.type === 'legal') result = wasm_bindgen.legal_moves_str(msg.board, msg.side);
-    else if (msg.type === 'apply') result = JSON.parse(wasm_bindgen.apply_move_str(msg.board, msg.side, msg.src, msg.dst, msg.quiet));
-    else if (msg.type === 'choose') result = wasm_bindgen.choose_move_str(msg.board, msg.side, msg.budget, msg.level, msg.seed >>> 0, msg.quiet);
+    else if (msg.type === 'apply') result = JSON.parse(wasm_bindgen.apply_move_str(msg.board, msg.side, msg.src, msg.dst, msg.quiet, msg.seen || ''));
+    else if (msg.type === 'choose') result = wasm_bindgen.choose_move_str(msg.board, msg.side, msg.budget, msg.level, msg.seed >>> 0, msg.quiet, msg.seen || '');
     else if (msg.type === 'opening') result = wasm_bindgen.opening_board_str();
     else throw new Error('unknown message ' + msg.type);
     self.postMessage({ id: msg.id, ok: true, result, elapsed: Date.now() - t0, engineMode: 'worker' });
