@@ -7,7 +7,7 @@ Transpile it with the pinned admission version:
 
 ```sh
 npx --yes @bytecodealliance/jco-transpile@0.24.0 transpile \
-  release/muse-spark-1-3-muse-spark-1-3-contributor-1.0.0.wasm -o vendor
+  release/muse-spark-1-3-contributor-deepseek-harness-1.0.0.wasm -o vendor
 ```
 
 The generated JavaScript uses **camelCase** names (standard `jco` browser

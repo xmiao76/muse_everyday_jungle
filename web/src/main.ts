@@ -1,4 +1,4 @@
-// muse-spark-1.3 · muse-spark-1.3-contributor: standalone shell controller.
+// muse-spark-1.3-contributor · DeepSeek Harness: standalone shell controller.
 import { JungleAudio } from './audio';
 import { BoardView } from './board';
 import {
