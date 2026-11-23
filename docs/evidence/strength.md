@@ -1,4 +1,4 @@
-# Strength report — Muse Jungle 1.1.0 (desktop-jungle-v2)
+# Strength report — Muse Jungle 1.2.0 (desktop-jungle-v2; strategy unchanged from 1.1.0, result reproduced on the 1.2.0 binary)
 
 Engine: deterministic negamax alpha-beta with iterative deepening, Zobrist
 transposition table (move ordering), capture quiescence, and a hand-tuned

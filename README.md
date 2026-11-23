@@ -3,6 +3,22 @@
 Rules release 1.1.0 plays **desktop-jungle-v2**, which adds the
 third-repetition draw over 1.0.0 (`desktop-jungle-v1`, no repetition draw);
 the two rulesets are not interchangeable, so 1.1.0 is a new Arena entrant.
+Release 1.2.0 adds the `model-platform` metadata field and the identity-
+derived release filename; game rules and strategy are unchanged from 1.1.0.
+
+## Identity & release filename
+
+All identity surfaces — `info()`, the standalone menu, the release filename
+and this README — derive from the one **`identity.json`** at the repo root
+(Rust constants are generated from it by `crates/jungle-core/build.rs`;
+`scripts/identity.mjs` is the same logic for Node; the web build injects it
+into the page). The entrant is named
+`jungle-<model>-<code-agent>[-<model-platform>]-<version>.wasm`: each segment
+lowercased, runs of characters outside `a-z0-9` collapsed to one hyphen,
+edge hyphens trimmed, version dots kept; the platform segment appears
+whenever the platform is non-empty. Ours (model
+`muse-wonder-1.0-contributor`, code agent `DeepSeek Harness`, platform
+`official`, version `1.2.0`) is the file linked above.
 
 A Jungle (Dou Shou Qi) game you can play in a browser, plus a WebAssembly
 entrant for the **Jungle Arena**. Race your animals across the rivers, dodge
@@ -10,12 +26,13 @@ the traps, and enter the rival den — the rat swims, the lion leaps, and even
 the elephant fears the rat.
 
 - **Play now, no build:** open [`release/index.html`](release/index.html) in a browser (even via `file://`). It is one self-contained file — engine, styles and the Arena binary are inlined, no server or network needed.
-- **Arena entrant:** [`release/jungle-muse-jungle-1.1.0.wasm`](release/jungle-muse-jungle-1.1.0.wasm) — upload it on the Jungle Arena's Upload page, wait for every admission stage to pass, then pick **Play in left seat** or **Play in right seat**.
+- **Arena entrant:** [`release/jungle-muse-wonder-1-0-contributor-deepseek-harness-official-1.2.0.wasm`](release/jungle-muse-wonder-1-0-contributor-deepseek-harness-official-1.2.0.wasm) — upload it on the Jungle Arena's Upload page, wait for every admission stage to pass, then pick **Play in left seat** or **Play in right seat**.
 - **Live URL:** not deployed in this scope (local verified release). To deploy: `wrangler pages deploy release` or Cloudflare Pages Git integration serving `release/`.
 
 | | |
 |---|---|
-| Title / version | Muse Jungle · game 1.1.0 · engine 1.1.0 |
+| Title / version | Muse Jungle · game 1.2.0 · engine 1.2.0 |
+| Model platform | official |
 | Model | muse-wonder-1.0-contributor |
 | Code agent | DeepSeek Harness |
 | Runtime | Rust `wasm32-unknown-unknown` + wit-bindgen (component); Rust + wasm-bindgen (standalone engine in a Web Worker, main-thread fallback) |
@@ -26,8 +43,8 @@ Release hashes are in [`release/SHA256.txt`](release/SHA256.txt) and were
 verified at build time:
 
 ```
-578bd0630442b0ca0b11686fbd1143be58c8a1362abc8d996ec90e2467ff64e5  jungle-muse-jungle-1.1.0.wasm
-1cbf86bf666fc94e94e1ea7ad046383db6da40d713e597668d6b570d1b490de6  index.html
+1c7c47873ad8cdf74c26d861199f54cea30501f9c26c42b2ff0fabc45727afd8  jungle-muse-wonder-1-0-contributor-deepseek-harness-official-1.2.0.wasm
+b3bf6b1f921568f07d0cc2d2c79bf90d642ae5904e989ca065184597278f96b1  index.html
 ```
 
 ## How to play
@@ -62,7 +79,9 @@ a 1-second wall-clock deadline and returns the deepest completed move
 One Rust core is shared by every build, so rules and strategy cannot drift:
 
 ```
-crates/jungle-core        rules (desktop-jungle-v2), alpha-beta AI, RGBA renderer
+identity.json               SINGLE identity source (model/code-agent/model-platform/...)
+crates/jungle-core        rules (desktop-jungle-v2), alpha-beta AI, RGBA renderer;
+                          build.rs generates its identity constants from identity.json
 crates/jungle-arena       Arena component (wit-bindgen, imports only display)
 crates/jungle-web-engine  standalone engine (wasm-bindgen) run in a Web Worker
 crates/fixture-opponent   test opponent: legal index 0, distinct board
@@ -102,7 +121,7 @@ node tests/parity.mjs                     # web engine vs component parity
 node scripts/selfplay.mjs 40 20000        # strength vs greedy baseline
 node scripts/render-frames.mjs            # Arena frame PNGs -> docs/evidence
 node tests/e2e/run.mjs                    # browser E2E (system Chrome/Edge)
-wasm-tools component wit release/jungle-muse-jungle-1.1.0.wasm   # inspect world
+wasm-tools component wit release/jungle-muse-wonder-1-0-contributor-deepseek-harness-official-1.2.0.wasm   # inspect world
 ```
 
 Local development: build with `pnpm run release`, then open
@@ -112,7 +131,7 @@ is the product). Test evidence, screenshots and the strength report live in
 
 ## Release
 
-`release/index.html` and `release/jungle-muse-jungle-1.1.0.wasm` are
+`release/index.html` and `release/jungle-muse-wonder-1-0-contributor-deepseek-harness-official-1.2.0.wasm` are
 committed together; a fresh clone can play and upload with no build step.
 Keep the title `Muse Jungle` identical across releases and bump
 `game-version` for each new entrant. Live Arena upload (milestone 6) is a

@@ -83,14 +83,16 @@ struct Component;
 
 impl Guest for Component {
     fn info() -> Metadata {
+        // Identity comes only from jungle_core::identity (identity.json).
         Metadata {
-            title: "Muse Jungle".to_string(),
-            game_version: "1.1.0".to_string(),
-            model: "muse-wonder-1.0-contributor".to_string(),
-            code_agent: "DeepSeek Harness".to_string(),
-            github_url: "https://github.com/qiyu0/muse-everyday-jungle".to_string(),
-            engine_version: "1.1.0".to_string(),
-            runtime: "Rust wasm32-unknown-unknown wit-bindgen".to_string(),
+            title: jungle_core::identity::TITLE.to_string(),
+            game_version: jungle_core::identity::GAME_VERSION.to_string(),
+            model: jungle_core::identity::MODEL.to_string(),
+            code_agent: jungle_core::identity::CODE_AGENT.to_string(),
+            model_platform: jungle_core::identity::MODEL_PLATFORM.to_string(),
+            github_url: jungle_core::identity::GITHUB_URL.to_string(),
+            engine_version: jungle_core::identity::ENGINE_VERSION.to_string(),
+            runtime: jungle_core::identity::RUNTIME.to_string(),
             rules_id: RULES_ID.to_string(),
             rules_digest: RULES_DIGEST.to_string(),
         }

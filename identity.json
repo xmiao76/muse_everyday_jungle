@@ -1,0 +1,10 @@
+{
+  "title": "Muse Jungle",
+  "gameVersion": "1.2.0",
+  "model": "muse-wonder-1.0-contributor",
+  "codeAgent": "DeepSeek Harness",
+  "modelPlatform": "official",
+  "githubUrl": "https://github.com/qiyu0/muse-everyday-jungle",
+  "engineVersion": "1.2.0",
+  "runtime": "Rust wasm32-unknown-unknown wit-bindgen"
+}

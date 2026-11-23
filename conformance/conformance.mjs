@@ -7,7 +7,9 @@ import { readFileSync, statSync } from 'node:fs';
 import { Game, legalMoves } from './rules.mjs';
 import { loadInstance, playMatch } from './host.mjs';
 
-const wasmPath = process.argv[2] || 'release/jungle-muse-jungle-1.1.0.wasm';
+import { arenaFilename, loadIdentity } from '../scripts/identity.mjs';
+import { basename } from 'node:path';
+const wasmPath = process.argv[2] || `release/${arenaFilename()}`;
 const fixturePath = 'build/fixture-opponent.wasm';
 const bytes = readFileSync(wasmPath);
 const sha = createHash('sha256').update(bytes).digest('hex');
@@ -51,10 +53,23 @@ assert.equal(meta.rulesDigest, 'a457bbc009e975a9eafe5ff1f8fa40ca2548f2a689b121c8
 for (const [k, v] of Object.entries(meta)) {
   assert.equal(typeof v, 'string', k);
   assert.ok(v.length <= 160, `${k} longer than 160 chars`);
-  if (k !== 'engineVersion') assert.ok(v.length > 0, `${k} empty`);
+  if (k !== 'engineVersion' && k !== 'modelPlatform') assert.ok(v.length > 0, `${k} empty`);
 }
 assert.ok(meta.githubUrl.startsWith('https://github.com/'), 'githubUrl must be a public GitHub repo URL');
-console.log('6 metadata OK', meta);
+// Identity consistency: info() must equal identity.json field-for-field,
+// and the file on disk must carry the identity-derived release filename.
+const identity = loadIdentity();
+assert.equal(basename(wasmPath), arenaFilename(identity), 'release filename does not match identity');
+assert.deepEqual(
+  {
+    title: meta.title, gameVersion: meta.gameVersion, model: meta.model, codeAgent: meta.codeAgent,
+    modelPlatform: meta.modelPlatform, githubUrl: meta.githubUrl, engineVersion: meta.engineVersion,
+    runtime: meta.runtime,
+  },
+  identity,
+  'info() identity disagrees with identity.json',
+);
+console.log('6 metadata + identity consistency OK', meta);
 
 inst.init({ seat: 'red', difficulty: 'medium', seed: 1 });
 const g = new Game('red');

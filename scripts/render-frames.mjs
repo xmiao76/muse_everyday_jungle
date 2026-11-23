@@ -2,6 +2,7 @@
 import { deflateSync } from 'node:zlib';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { loadInstance } from '../conformance/host.mjs';
+import { arenaFilename } from './identity.mjs';
 import { Game } from '../conformance/rules.mjs';
 
 function crc32(buf) {
@@ -39,7 +40,7 @@ export function rgbaToPng(width, height, rgba) {
 }
 
 mkdirSync('docs/evidence', { recursive: true });
-const inst = await loadInstance('release/jungle-muse-jungle-1.1.0.wasm', 'frame-evidence');
+const inst = await loadInstance(`release/${arenaFilename()}`, 'frame-evidence');
 inst.init({ seat: 'red', difficulty: 'medium', seed: 1 });
 const g = new Game('red');
 const opening = g.snapshot();

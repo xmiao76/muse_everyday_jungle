@@ -4,11 +4,12 @@
 // engines play it out. Usage: node scripts/selfplay.mjs [games=40] [budget=20000]
 import { loadInstance } from '../conformance/host.mjs';
 import { Game, legalMoves } from '../conformance/rules.mjs';
+import { arenaFilename } from './identity.mjs';
 
 const GAMES = Number(process.argv[2] || 40);
 const BUDGET = Number(process.argv[3] || 20000);
 
-const release = await loadInstance('release/jungle-muse-jungle-1.1.0.wasm', 'strength-release');
+const release = await loadInstance(`release/${arenaFilename()}`, 'strength-release');
 const baseline = await loadInstance('build/baseline-opponent.wasm', 'strength-baseline');
 
 function rng(seed) {

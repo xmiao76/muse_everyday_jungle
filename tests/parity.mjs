@@ -90,7 +90,8 @@ function seenOf(game) {
 
 // 3. Strategy parity: component choose-move (medium, seed, 5000) equals the
 //    web engine's chosen move on representative positions.
-const arena = await loadInstance('release/jungle-muse-jungle-1.1.0.wasm', 'parity-release');
+import { arenaFilename } from '../scripts/identity.mjs';
+const arena = await loadInstance(`release/${arenaFilename()}`, 'parity-release');
 arena.init({ seat: 'red', difficulty: 'medium', seed: 7 });
 const positions = [];
 {
@@ -100,6 +101,14 @@ const positions = [];
   for (const mv of [[42, 35], [14, 21], [48, 41], [0, 1], [35, 28], [21, 28]]) p2.apply(mv);
   positions.push({ game: p2, note: 'mid-game capture position' });
 }
+// 2c. Identity parity: standalone engine_info() equals the component info().
+{
+  const webInfo = JSON.parse(web.engine_info());
+  const arenaInfo = arena.info();
+  assert.deepEqual(webInfo, arenaInfo, 'standalone and component identity metadata disagree');
+  console.log('identity parity OK (engine_info == component info, incl. modelPlatform):', webInfo.model, '/', webInfo.codeAgent, '/', webInfo.modelPlatform);
+}
+
 for (const { game, note } of positions) {
   const side = game.toPlay;
   const snap = game.snapshot();

@@ -5,6 +5,9 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { arenaFilename } from '../../scripts/identity.mjs';
+
+const ARENA_FILE = arenaFilename();
 
 const CANDIDATES = [
   'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
@@ -31,6 +34,9 @@ await page.waitForSelector('#menu.active', { timeout: 20000 });
 await page.waitForFunction(() => window.__MUSE_JUNGLE__ && window.__MUSE_JUNGLE__.state.engineMode);
 const mode1 = await page.evaluate(() => window.__MUSE_JUNGLE__.state.engineMode);
 console.log(`engine mode: ${mode1}`);
+const menuText = await page.evaluate(() => document.getElementById('metaBlock').textContent + '|' + document.querySelector('footer').textContent);
+if (!menuText.includes('official')) throw new Error('model platform (official) not shown in menu/footer');
+console.log('model platform shown in menu/footer OK');
 await page.screenshot({ path: 'docs/evidence/01-menu.png', fullPage: true });
 
 // How to play
@@ -77,10 +83,10 @@ const [download] = await Promise.all([
 const dlPath = join(process.cwd(), 'build/downloaded.wasm');
 await download.saveAs(dlPath);
 const dlHash = createHash('sha256').update(readFileSync(dlPath)).digest('hex');
-const relHash = createHash('sha256').update(readFileSync('release/jungle-muse-jungle-1.1.0.wasm')).digest('hex');
+const relHash = createHash('sha256').update(readFileSync(`release/${ARENA_FILE}`)).digest('hex');
 console.log(`downloaded sha256=${dlHash}\nrelease    sha256=${relHash}`);
 if (dlHash !== relHash) throw new Error('downloaded wasm differs from release file');
-if (download.suggestedFilename() !== 'jungle-muse-jungle-1.1.0.wasm') throw new Error('bad download filename: ' + download.suggestedFilename());
+if (download.suggestedFilename() !== ARENA_FILE) throw new Error('bad download filename: ' + download.suggestedFilename());
 
 // AI vs AI full game (Medium) to a terminal result
 await page.evaluate(() => {

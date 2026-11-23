@@ -2,6 +2,7 @@
 //! Shared verbatim by the standalone web engine and the Arena component.
 
 pub mod ai;
+pub mod identity;
 pub mod render;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Hash)]

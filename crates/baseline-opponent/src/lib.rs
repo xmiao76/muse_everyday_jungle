@@ -27,6 +27,7 @@ impl Guest for Component {
             game_version: "0.1.0-baseline".to_string(),
             model: "muse-wonder-1.0-contributor".to_string(),
             code_agent: "DeepSeek Harness".to_string(),
+            model_platform: "".to_string(),
             github_url: "https://github.com/qiyu0/muse-everyday-jungle".to_string(),
             engine_version: "0.1.0".to_string(),
             runtime: "Rust wasm32-unknown-unknown wit-bindgen".to_string(),

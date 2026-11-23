@@ -1,16 +1,19 @@
 'use strict';
 /* Muse Jungle standalone shell. Build tokens are replaced by scripts/build-release.mjs. */
-const ARENA_FILENAME = 'jungle-muse-jungle-1.1.0.wasm';
+const ARENA_FILENAME = __ARENA_FILENAME_JSON__;
 const ARENA_WASM_B64 = '__ARENA_WASM_B64__';
 const ARENA_SHA256 = '__ARENA_SHA256__';
 const WORKER_SRC = __WORKER_SRC_JSON__;
 const ENGINE_GLUE_SRC = __ENGINE_GLUE_JSON__;
 const ENGINE_WASM_B64 = '__ENGINE_WASM_B64__';
+/* Identity is injected from the repo-root identity.json by the release
+   build — the same source the Rust info() is generated from. */
+const IDENTITY = __IDENTITY_JSON__;
 const META = {
-  title: 'Muse Jungle', gameVersion: '1.1.0',
-  model: 'muse-wonder-1.0-contributor', codeAgent: 'DeepSeek Harness',
-  githubUrl: 'https://github.com/qiyu0/muse-everyday-jungle',
-  engineVersion: '1.1.0', runtime: 'Rust wasm32-unknown-unknown wit-bindgen',
+  title: IDENTITY.title, gameVersion: IDENTITY.gameVersion,
+  model: IDENTITY.model, codeAgent: IDENTITY.codeAgent, modelPlatform: IDENTITY.modelPlatform,
+  githubUrl: IDENTITY.githubUrl,
+  engineVersion: IDENTITY.engineVersion, runtime: IDENTITY.runtime,
   rulesId: 'desktop-jungle-v2',
   rulesDigest: 'a457bbc009e975a9eafe5ff1f8fa40ca2548f2a689b121c8c4ed99dd0f3fdc57',
 };
@@ -470,9 +473,11 @@ async function boot() {
   // static identity blocks
   $('metaBlock').innerHTML =
     `<div><b>Model:</b> ${META.model}</div><div><b>Code agent:</b> ${META.codeAgent}</div>` +
+    (META.modelPlatform ? `<div><b>Model platform:</b> ${META.modelPlatform}</div>` : '') +
     `<div><b>Engine:</b> v${META.engineVersion} &nbsp;•&nbsp; <b>Runtime:</b> ${META.runtime}</div>` +
     `<div><b>Game version:</b> ${META.gameVersion} &nbsp;•&nbsp; <b>Rules:</b> ${META.rulesId}</div>` +
     `<div><b>Source:</b> <a href="${META.githubUrl}" target="_blank" rel="noreferrer">${META.githubUrl}</a></div>`;
+  if (META.modelPlatform) $('footerIdentity').textContent = ` · Model platform ${META.modelPlatform}`;
   $('wasmFileName').textContent = ARENA_FILENAME;
   $('wasmHash').textContent = ARENA_SHA256;
   $('rulesDigest').textContent = META.rulesDigest;
