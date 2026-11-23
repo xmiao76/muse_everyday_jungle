@@ -7,7 +7,7 @@ Transpile it with the pinned admission version:
 
 ```sh
 npx --yes @bytecodealliance/jco-transpile@0.24.0 transpile \
-  release/jungle-muse-everyday-1.0.0.wasm -o vendor
+  release/jungle-muse-spark-1-3-muse-spark-1-3-contributor-official-1.0.0.wasm -o vendor
 ```
 
 The generated JavaScript uses **camelCase** names (standard `jco` browser
@@ -20,7 +20,7 @@ bindings). WIT `kebab-case` → JS `camelCase`:
 | `choose-move(state, legal, node-budget)` | `game.chooseMove(state, legal, nodeBudget)` |
 | `render(state, flipped, progress)` | `game.render(state, flipped, progress)` |
 | `display.present(width, height, rgba)` | `present(width, height, rgba)` (import — you provide it) |
-| `game-version`, `code-agent`, `github-url`, `engine-version`, `rules-id`, `rules-digest` | `gameVersion`, `codeAgent`, `githubUrl`, `engineVersion`, `rulesId`, `rulesDigest` |
+| `game-version`, `code-agent`, `model-platform`, `github-url`, `engine-version`, `rules-id`, `rules-digest` | `gameVersion`, `codeAgent`, `modelPlatform`, `githubUrl`, `engineVersion`, `rulesId`, `rulesDigest` |
 | `first-side`, `to-play`, `no-capture-plies` | `firstSide`, `toPlay`, `noCapturePlies` |
 | `ply-move{src, dst}`, `piece{owner, kind}` | `{ src, dst }`, `{ owner, kind }` |
 

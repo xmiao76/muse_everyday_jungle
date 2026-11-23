@@ -51,6 +51,7 @@ export function createFixture(display) {
     info() {
       return {
         title: 'Index-Zero Fixture', gameVersion: '0.1.0', model: 'fixture', codeAgent: 'fixture',
+        modelPlatform: '',
         githubUrl: 'https://github.com/muse-everyday/muse_everyday_jungle',
         engineVersion: '', runtime: 'js-fixture',
         rulesId: 'desktop-jungle-v2',

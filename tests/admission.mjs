@@ -8,8 +8,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { transpile } from '@bytecodealliance/jco';
 import { pathToFileURL } from 'node:url';
+import { loadIdentity, identityTitle, arenaFilename } from '../scripts/identity.mjs';
 
-const WASM_PATH = 'release/jungle-muse-everyday-1.0.0.wasm';
+const EXPECTED_ID = loadIdentity();
+const EXPECTED_TITLE = identityTitle(EXPECTED_ID);
+const WASM_PATH = 'release/' + arenaFilename(EXPECTED_ID);
 const EXPECTED_DIGEST = 'a457bbc009e975a9eafe5ff1f8fa40ca2548f2a689b121c8c4ed99dd0f3fdc57';
 
 let failures = 0;
@@ -47,6 +50,7 @@ console.log('#4 contract');
   check('exactly one game export', (wit.match(/export jungle:arena\/game@1\.0\.0/g) ?? []).length === 1);
   for (const t of ['enum side', 'enum animal', 'enum level', 'enum phase', 'record metadata',
     'record settings', 'record piece', 'record ply-move', 'record snapshot',
+    'model-platform: string',
     'info: func() -> metadata', 'init: func(config: settings)',
     'choose-move: func(state: snapshot, legal: list<ply-move>, node-budget: u32) -> u32',
     'render: func(state: snapshot, flipped: bool, progress: u16)']) {
@@ -115,19 +119,25 @@ console.log('#6 metadata');
   const rulesDigest = md['rulesDigest'] ?? md['rules-digest'];
   const gameVersion = md['gameVersion'] ?? md['game-version'];
   const codeAgent = md['codeAgent'] ?? md['code-agent'];
+  const modelPlatform = md['modelPlatform'] ?? md['model-platform'];
   const githubUrl = md['githubUrl'] ?? md['github-url'];
   const engineVersion = md['engineVersion'] ?? md['engine-version'];
   check('rules-id exact', rulesId === 'desktop-jungle-v2', String(rulesId));
   check('rules-digest exact', rulesDigest === EXPECTED_DIGEST);
+  check('model-platform field present (new builds must include it)', 'modelPlatform' in md || 'model-platform' in md);
+  check('model-platform value', modelPlatform === EXPECTED_ID.modelPlatform, String(modelPlatform));
+  check('model value', md.model === EXPECTED_ID.model, String(md.model));
   for (const [k, v] of [['title', md.title], ['game-version', gameVersion], ['model', md.model],
     ['code-agent', codeAgent], ['github-url', githubUrl], ['runtime', md.runtime]]) {
     check(`${k} non-empty`, typeof v === 'string' && v.length > 0, String(v).slice(0, 60));
     check(`${k} <= 160 chars`, String(v ?? '').length <= 160);
   }
-  check('engine-version <= 160 chars', String(engineVersion ?? '').length <= 160);
+  for (const [k, v] of [['model-platform', modelPlatform], ['engine-version', engineVersion]]) {
+    check(`${k} <= 160 chars`, String(v ?? '').length <= 160);
+  }
   check('github-url is a github repo url',
     typeof githubUrl === 'string' && githubUrl.startsWith('https://github.com/'));
-  check('title stable', md.title === 'Muse Everyday Jungle');
+  check('title stable and built from identity', md.title === EXPECTED_TITLE, String(md.title));
 }
 
 // #7 smoke test

@@ -3,6 +3,7 @@
 
 pub mod eval;
 pub mod font;
+pub mod identity;
 pub mod render;
 pub mod search;
 

@@ -1,7 +1,10 @@
 // One-command release: rules gate -> component -> web build -> release files.
-import { readFileSync, writeFileSync, copyFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, copyFileSync, readdirSync, rmSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execSync } from 'node:child_process';
+import { arenaFilename } from './identity.mjs';
+
+const ARENA_FILE = arenaFilename();
 
 const run = (cmd) => {
   console.log(`> ${cmd}`);
@@ -21,9 +24,9 @@ console.log(`rules OK (${rulesHash})`);
 
 // 2. Arena component.
 run('cargo build --release --target wasm32-unknown-unknown -p jungle-core --features component');
-run('wasm-tools component new target/wasm32-unknown-unknown/release/jungle_core.wasm -o release/jungle-muse-everyday-1.0.0.wasm');
-const compHash = sha('release/jungle-muse-everyday-1.0.0.wasm');
-console.log(`component: release/jungle-muse-everyday-1.0.0.wasm sha256 ${compHash}`);
+run(`wasm-tools component new target/wasm32-unknown-unknown/release/jungle_core.wasm -o release/${ARENA_FILE}`);
+const compHash = sha('release/' + ARENA_FILE);
+console.log(`component: release/${ARENA_FILE} sha256 ${compHash}`);
 
 // 3. Web build.
 run('node scripts/prebuild.mjs');
@@ -34,11 +37,17 @@ copyFileSync('build-web/index.html', 'release/index.html');
 const pageHash = sha('release/index.html');
 console.log(`page: release/index.html sha256 ${pageHash}`);
 
-// 5. Hashes.
+// 5. Hashes. Drop any stale entrant artifact from a previous identity.
+for (const f of readdirSync('release')) {
+  if (f.endsWith('.wasm') && f !== ARENA_FILE) {
+    console.log(`removing stale entrant ${f}`);
+    rmSync('release/' + f);
+  }
+}
 writeFileSync(
   'release/SHA256.txt',
   `SHA-256 (release artifacts, ${new Date().toISOString()})\n` +
-  `${compHash}  jungle-muse-everyday-1.0.0.wasm\n` +
+  `${compHash}  ${ARENA_FILE}\n` +
   `${pageHash}  index.html\n`,
 );
 

@@ -9,8 +9,9 @@
     "prebuild": "node scripts/prebuild.mjs",
     "build:web": "vite build --config web/vite.config.ts",
     "release": "node scripts/release.mjs",
-    "test": "node tests/admission.mjs && node tests/parity.mjs && node tests/match.mjs",
+    "test": "node tests/identity.mjs && node tests/admission.mjs && node tests/parity.mjs && node tests/match.mjs",
     "test:admission": "node tests/admission.mjs",
+    "test:identity": "node tests/identity.mjs",
     "test:parity": "node tests/parity.mjs",
     "harness": "node scripts/build-harness.mjs && vite serve harness --port 8901"
   },

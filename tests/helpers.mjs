@@ -6,9 +6,10 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pathToFileURL } from 'node:url';
 import { transpile } from '@bytecodealliance/jco';
+import { arenaFilename } from '../scripts/identity.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const WASM_PATH = join(ROOT, 'release', 'jungle-muse-everyday-1.0.0.wasm');
+export const WASM_PATH = join(ROOT, 'release', arenaFilename());
 
 let jcoDir = null;
 export async function ensureTranspiled() {

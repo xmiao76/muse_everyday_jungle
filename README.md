@@ -1,7 +1,7 @@
-# Muse Everyday Jungle
+# Jungle — muse-spark-1.3 · muse-spark-1.3-contributor · official
 
 A polished, independently playable **Jungle (Dou Shou Qi)** game for the browser,
-plus a single-file **Jungle Arena entrant** (`jungle-muse-everyday-1.0.0.wasm`).
+plus a single-file **Jungle Arena entrant** (`jungle-muse-spark-1-3-muse-spark-1-3-contributor-official-1.0.0.wasm`).
 Built from one Rust core (rules + AI + software renderer) with a TypeScript web
 shell. Spec: `jungle_prompt.md` (kept in this repo as the complete brief).
 
@@ -23,16 +23,17 @@ shell. Spec: `jungle_prompt.md` (kept in this repo as the complete brief).
 
 | Field | Value |
 |---|---|
-| Title | Muse Everyday Jungle |
+| Title | Jungle — muse-spark-1.3 · muse-spark-1.3-contributor · official |
 | Game version | 1.0.0 |
 | Model | muse-spark-1.3 |
 | Code agent | muse-spark-1.3-contributor |
+| Model platform | official |
 | GitHub | https://github.com/muse-everyday/muse_everyday_jungle |
 | Engine version / runtime | 1.0.0 · rust+wasm32-unknown-unknown / web |
 | Rules | desktop-jungle-v2 · `a457bbc0…f3fdc57` |
-| Release file | `release/jungle-muse-everyday-1.0.0.wasm` (101,004 bytes) |
-| SHA-256 (`.wasm`) | `07d151ad976058c6569edfe5593ff89d23363cf35d4d7b7953b7caf18e4aabbc` |
-| SHA-256 (`index.html`) | `dc19402db90d1c16c151d28c362a0d829cfb14efa63cfecb5136fa844ef26066` |
+| Release file | `release/jungle-muse-spark-1-3-muse-spark-1-3-contributor-official-1.0.0.wasm` (116,268 bytes) |
+| SHA-256 (`.wasm`) | `085543d1de5f15ad6af4524a9d42b86b74bfff4934136d99804c459bc6adb900` |
+| SHA-256 (`index.html`) | `67ded04906250faf04ec875ede5ef37a49f2c7d989266d8ad3fe566b45b4d591` |
 
 `release/SHA256.txt` carries both hashes. The in-game *Arena entrant* card shows
 the same values; the **Download Arena .wasm** button verifies the hash before
@@ -117,7 +118,7 @@ Component Model features only), Vite 6, Playwright 1.65.
 
 ```sh
 npm run dev          # local shell (prebuilds engine glue + generated sources)
-npm test             # admission checklist + cross-build parity + match behaviour
+npm test             # identity + admission checklist + cross-build parity + match behaviour
 node tests/e2e.mjs   # scripted Human-vs-AI, controls, download hash, Hard timing (needs Playwright browsers)
 node scripts/aivai-shot.mjs   # full AI-vs-AI game to a terminal + screenshots
 node scripts/strength.mjs     # head-to-head report (docs/strength-1.0.0.md)
@@ -126,8 +127,11 @@ npm run release      # one command: rules gate → component → web build →
                      # release/index.html + SHA256.txt → admission gate
 ```
 
-`JUNGLE_GITHUB_URL` env overrides the baked GitHub URL at build time (the
-build fails closed on an empty/non-`https://github.com/` URL).
+Identity lives in one module: `identity.json` holds the raw constants and
+`scripts/identity.mjs` (Node) plus `crates/jungle-core/src/identity.rs` (Rust)
+derive the title and the release filename from them, so `info()`, the menu,
+the filename and this README can never disagree. Edit `identity.json` to
+re-identity a release, then run `npm run release`.
 
 ## Evidence (this release)
 
@@ -149,6 +153,7 @@ build fails closed on an empty/non-`https://github.com/` URL).
 ## Repository layout
 
 ```
+identity.json (single source) + scripts/identity.mjs
 wit/jungle.wit  rules/desktop-jungle-v2.json  crates/jungle-core/
 web/ (shell+worker)  harness/ (referee, fixture, host)  tests/  scripts/
 docs/ (component-api, strength-1.0.0)  release/ (committed artifacts)

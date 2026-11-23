@@ -2,6 +2,9 @@
 import { chromium } from 'playwright';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { arenaFilename } from '../scripts/identity.mjs';
+
+const ARENA_FILE = arenaFilename();
 
 const URL = `file:///C:/GitHub/muse_everyday_jungle/release/index.html`;
 const browser = await chromium.launch();
@@ -80,14 +83,14 @@ await page.click('#btn-mute');
 // Download action produces the exact release bytes (from the menu card).
 await page.click('#btn-menu');
 await page.waitForSelector('#screen-menu.visible', { timeout: 5000 });
-const expected = readFileSync('release/jungle-muse-everyday-1.0.0.wasm');
+const expected = readFileSync('release/' + ARENA_FILE);
 const [download] = await Promise.all([
   page.waitForEvent('download', { timeout: 10000 }),
   page.click('#btn-download'),
 ]);
 const dlPath = await download.path();
 const got = readFileSync(dlPath);
-check('download filename', download.suggestedFilename() === 'jungle-muse-everyday-1.0.0.wasm', download.suggestedFilename());
+check('download filename', download.suggestedFilename() === ARENA_FILE, download.suggestedFilename());
 check('download bytes identical', Buffer.from(got).equals(expected), `${got.length} bytes`);
 const dlSha = createHash('sha256').update(got).digest('hex');
 const pageSha = await page.locator('#dl-hash').textContent();

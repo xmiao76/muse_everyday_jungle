@@ -2,6 +2,7 @@
 //! the `jungle:arena/display@1.0.0` import. Deterministic, single-threaded,
 //! no clock / RNG / FS / network.
 
+use crate::identity;
 use crate::replay_counts;
 use crate::search::{choose_move_index, Difficulty};
 use std::cell::RefCell;
@@ -15,18 +16,6 @@ use exports::jungle::arena::game::{
     Animal as WAnimal, Guest as GameGuest, Level as WLevel, Metadata as WMetadata,
     Phase as WPhase, PlyMove as WPlyMove, Settings as WSettings, Side as WSide,
     Snapshot as WSnapshot,
-};
-
-const TITLE: &str = "Muse Everyday Jungle";
-const GAME_VERSION: &str = "1.0.0";
-const MODEL: &str = "muse-spark-1.3";
-const CODE_AGENT: &str = "muse-spark-1.3-contributor";
-const ENGINE_VERSION: &str = "1.0.0";
-const RUNTIME: &str = "rust+wasm32-unknown-unknown";
-// Override at build time: JUNGLE_GITHUB_URL="https://github.com/<owner>/<repo>"
-const GITHUB_URL: &str = match option_env!("JUNGLE_GITHUB_URL") {
-    Some(u) => u,
-    None => "https://github.com/muse-everyday/muse_everyday_jungle",
 };
 
 fn cvt_side(s: WSide) -> crate::Side {
@@ -78,14 +67,20 @@ pub struct Entrant;
 
 impl GameGuest for Entrant {
     fn info() -> WMetadata {
+        // Single source of truth: identity.json (brief §Identity). Title is
+        // derived there; tests + the admission gate reject a broken identity
+        // before any release ships.
+        let id = identity::load();
+        debug_assert!(identity::validate(&id).is_empty());
         WMetadata {
-            title: TITLE.to_string(),
-            game_version: GAME_VERSION.to_string(),
-            model: MODEL.to_string(),
-            code_agent: CODE_AGENT.to_string(),
-            github_url: GITHUB_URL.to_string(),
-            engine_version: ENGINE_VERSION.to_string(),
-            runtime: RUNTIME.to_string(),
+            title: identity::title(&id),
+            game_version: id.game_version.clone(),
+            model: id.model.clone(),
+            code_agent: id.code_agent.clone(),
+            model_platform: id.model_platform.clone(),
+            github_url: id.github_url.clone(),
+            engine_version: id.engine_version.clone(),
+            runtime: id.runtime.clone(),
             rules_id: crate::RULES_ID.to_string(),
             rules_digest: crate::RULES_DIGEST.to_string(),
         }

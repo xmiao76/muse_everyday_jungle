@@ -1,4 +1,4 @@
-// Muse Everyday Jungle — standalone shell controller.
+// Jungle — muse-spark-1.3 · muse-spark-1.3-contributor · official: standalone shell controller.
 import { JungleAudio } from './audio';
 import { BoardView } from './board';
 import {
@@ -371,15 +371,25 @@ function fillMeta() {
     ['Version', META.gameVersion],
     ['Model', META.model],
     ['Code agent', META.codeAgent],
+  ];
+  // The brief requires the platform shown whenever it is non-empty.
+  if (META.modelPlatform) rows.push(['Model platform', META.modelPlatform]);
+  rows.push(
     ['GitHub', META.githubUrl],
     ['Engine', `${META.engineVersion} · ${META.runtime}`],
     ['Rules', `${META.rulesId} · ${META.rulesDigest.slice(0, 12)}…`],
     ['File', META.fileName],
-  ];
+  );
   $('meta-list').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
   $('dl-hash').textContent = META.sha256;
+  // The visible site name is the derived identity title, never hand-typed.
+  document.querySelectorAll('[data-app-title]').forEach((el) => { el.textContent = META.title; });
+  document.title = `${META.title} — Dou Shou Qi`;
   ($('foot-repo') as HTMLAnchorElement).href = META.githubUrl;
-  $('foot-meta').textContent = `${META.title} ${META.gameVersion} · ${META.model} · rules ${META.rulesId}`;
+  $('foot-meta').textContent =
+    `${META.title} ${META.gameVersion} · ${META.model}` +
+    (META.modelPlatform ? ` · ${META.modelPlatform}` : '') +
+    ` · rules ${META.rulesId}`;
 }
 
 // ---------- boot ----------
