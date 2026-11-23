@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Emerald Jungle — Browser Conformance Host</title>
+<style>
+  body { font-family: Segoe UI, system-ui, sans-serif; background: #0c2b1d; color: #f7efda; margin: 0; padding: 20px; }
+  h1 { color: #e9cd7a; font-family: Georgia, serif; }
+  button { padding: 9px 16px; border-radius: 9px; border: 1px solid #d4af37; background: #175133; color: #f7efda; cursor: pointer; font-weight: 600; }
+  button:disabled { opacity: .45; }
+  .boards { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 16px; }
+  figure { margin: 0; text-align: center; }
+  canvas { width: 336px; height: 432px; border: 3px solid rgba(212,175,55,.4); border-radius: 10px; background:#173d27; }
+  #log { white-space: pre-wrap; background: rgba(0,0,0,.35); border-radius: 10px; padding: 12px; margin-top: 16px; max-height: 260px; overflow: auto; font: 13px Consolas, monospace; }
+</style>
+<script type="importmap">
+{ "imports": { "jungle:arena/display": "./display-shim.mjs" } }
+</script>
+</head>
+<body>
+<h1>🌴 Emerald Jungle — Browser Conformance Host</h1>
+<p>Loads the <b>exact release component</b> and the fixture opponent (transpiled with
+<code>@bytecodealliance/jco-transpile</code> into <code>gen24/</code> by <code>tools/conformance/run.mjs</code>),
+supplies only <code>jungle:arena/display</code>, and plays full matches under the
+independent JS referee in <code>referee.mjs</code>. Serve this folder over HTTP, e.g.
+<code>python -m http.server 8000 --directory tools/conformance</code>, then open
+<code>http://localhost:8000/host.html</code>.</p>
+<div>
+  <button id="play-emerald-red">▶ Emerald (Red) vs Fixture (Blue)</button>
+  <button id="play-emerald-blue">▶ Fixture (Red) vs Emerald (Blue)</button>
+  <button id="play-mirror">▶ Emerald vs Emerald</button>
+</div>
+<div class="boards">
+  <figure><canvas id="board-left" width="448" height="576"></canvas><figcaption id="cap-left">Left board</figcaption></figure>
+  <figure><canvas id="board-right" width="448" height="576"></canvas><figcaption id="cap-right">Right board</figcaption></figure>
+</div>
+<div id="log" aria-live="polite"></div>
+<script type="module" src="./host.mjs"></script>
+</body>
+</html>

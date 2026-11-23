@@ -1,0 +1,6 @@
+/target/
+/node_modules/
+/tools/conformance/gen/
+/tools/conformance/gen24/
+/docs/screenshots/downloaded.wasm
+*.embedded.wasm

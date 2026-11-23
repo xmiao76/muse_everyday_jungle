@@ -1,0 +1,17 @@
+{
+  "name": "emerald-jungle",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Emerald Jungle — Jungle (Dou Shou Qi) standalone web game + Arena entrant",
+  "scripts": {
+    "release": "node scripts/build-release.mjs",
+    "conformance": "node tools/conformance/run.mjs",
+    "strength": "node tools/strength/run.mjs"
+  },
+  "devDependencies": {
+    "@bytecodealliance/jco": "1.42.0",
+    "@bytecodealliance/jco-transpile": "0.24.0",
+    "playwright-core": "^1.57.0"
+  }
+}

@@ -1,0 +1,9 @@
+[package]
+name = "jungle-engine"
+version = "1.0.0"
+edition = "2021"
+description = "Emerald Jungle shared rules, search and renderer (desktop-jungle-v2)"
+
+[lib]
+name = "jungle_engine"
+path = "src/lib.rs"

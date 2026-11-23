@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emerald Jungle — Dou Shou Qi</title>
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="leaf" aria-hidden="true">🌿</span> Emerald Jungle <small>Dou Shou Qi · desktop-jungle-v2</small></div>
+  <div class="btn-row">
+    <button id="btn-mute" class="btn small" type="button" aria-pressed="false">🔊 Sound on</button>
+    <button id="btn-menu" class="btn small" type="button">Main menu</button>
+  </div>
+</header>
+
+<main>
+  <!-- Loading -->
+  <section id="loading" class="screen">
+    <span class="big-leaf" aria-hidden="true">🍃</span>
+    <h1 style="font-family:Georgia,serif;color:var(--gold-soft)">Entering the jungle…</h1>
+    <div class="progress" role="progressbar" aria-label="Loading progress"><div id="load-bar"></div></div>
+    <p id="load-text" style="color:var(--sage)">Waking the animals…</p>
+  </section>
+
+  <!-- Main menu -->
+  <section id="menu" class="screen hidden">
+    <div class="card hero">
+      <h1>🌴 Emerald Jungle 🌴</h1>
+      <p class="sub">The game of fighting animals — race to the enemy den, or leave your rival with nothing to move.</p>
+      <div class="animal-strip" aria-hidden="true">🐀 🐈 🐕 🐺 🐆 🐅 🦁 🐘</div>
+      <div class="menu-grid" style="text-align:left">
+        <div>
+          <label class="field" for="sel-mode">Mode</label>
+          <select id="sel-mode">
+            <option value="hvai" selected>Human vs AI — you play Red</option>
+            <option value="aivai">AI vs AI — watch the animals battle</option>
+          </select>
+        </div>
+        <div>
+          <label class="field" for="sel-level">AI difficulty</label>
+          <select id="sel-level">
+            <option value="0">Easy — forgiving, for learning</option>
+            <option value="1" selected>Medium — a real contest</option>
+            <option value="2">Hard — full strength, 1 second per move</option>
+          </select>
+        </div>
+        <div>
+          <label class="field" for="sel-first">First move</label>
+          <select id="sel-first">
+            <option value="0" selected>Red moves first</option>
+            <option value="1">Blue moves first</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:20px">
+        <button id="btn-play" class="btn primary" type="button">▶ &nbsp;Play</button>
+      </div>
+      <div class="btn-row" style="margin-top:12px; justify-content:center">
+        <button id="btn-howto" class="btn small" type="button">📖 How to play</button>
+        <button id="btn-download-menu" class="btn small" type="button">⬇ Download Arena .wasm</button>
+      </div>
+      <div class="identity" id="identity-card"></div>
+    </div>
+  </section>
+
+  <!-- How to play -->
+  <section id="howto" class="screen hidden">
+    <div class="card howto">
+      <h2>📖 How to play</h2>
+      <h3>Winning and drawing</h3>
+      <ul>
+        <li><b>Win</b> by entering the <b>enemy den</b> (the marked cave in the middle of the far row), by capturing <b>all</b> enemy animals, or by leaving the enemy with <b>no legal move</b> on their turn.</li>
+        <li><b>Draw</b> after <b>100 consecutive moves (plies) without a capture</b>, or when the <b>same position — all 63 squares plus the side to move — occurs for the third time</b>.</li>
+      </ul>
+      <h3>Moving and capturing</h3>
+      <p>On your turn, move one of your animals one square up, down, left or right (no diagonals, no wrapping around edges). You cannot enter your own den or land on your own animal. Animals capture an equal or lower rank; ranks run from weakest (1) to strongest (8):</p>
+      <table class="rank-table"><tr><td>1 · Rat 🐀</td><td>2 · Cat 🐈</td><td>3 · Dog 🐕</td><td>4 · Wolf 🐺</td><td>5 · Leopard 🐆</td><td>6 · Tiger 🐅</td><td>7 · Lion 🦁</td><td>8 · Elephant 🐘</td></tr></table>
+      <ul>
+        <li><b>Rat &amp; elephant exception:</b> a rat can capture an elephant, but an elephant can never capture a rat on land.</li>
+        <li><b>Swimming:</b> only the rat may enter the rivers. A rat may step between water and an <i>empty</i> bank, and may capture another rat in adjacent water — but no capture ever crosses the water/land boundary.</li>
+        <li><b>Jumps:</b> a lion or tiger next to a river may leap straight across it to the first land square. Lions may cross two or three water squares; tigers exactly two. Any rat — friend or foe — swimming in between blocks the jump. Normal capture rules apply on landing.</li>
+        <li><b>Traps:</b> an animal standing on a trap square around the <i>enemy</i> den has effective rank zero: any animal may capture it, and it cannot capture an untrapped defender until it leaves. Your own traps never weaken you.</li>
+      </ul>
+      <h3>Controls</h3>
+      <ul>
+        <li><b>Select, then move:</b> click one of your animals (it lights up gold), then click a highlighted square. Green dots are quiet moves; red rings are captures.</li>
+        <li><b>Undo</b> takes back the last round (against the AI) or one move (AI vs AI, paused). <b>Flip</b> turns the board around — game state is untouched. <b>Mute</b> silences the jungle sounds. <b>New game / Restart</b> reset the match at any time.</li>
+      </ul>
+      <div class="btn-row" style="margin-top:16px">
+        <button id="btn-howto-back" class="btn small" type="button">← Back to menu</button>
+        <button id="btn-howto-play" class="btn small" type="button">▶ Play now</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Game -->
+  <section id="game" class="screen hidden">
+    <div class="status"><span id="turn-dot" class="dot red"></span><span id="status-text">Red to move</span>
+      <span id="thinking" class="thinking"><span class="spinner"></span> AI is thinking…</span>
+    </div>
+    <div class="game-layout">
+      <div class="board-wrap">
+        <canvas id="board" width="448" height="576" aria-label="Jungle game board"></canvas>
+      </div>
+      <div class="side-panel">
+        <div id="result" class="result-banner hidden"></div>
+        <div class="card" style="padding:14px">
+          <div class="btn-row">
+            <button id="btn-new" class="btn small" type="button">🆕 New game</button>
+            <button id="btn-restart" class="btn small" type="button">↺ Restart</button>
+            <button id="btn-undo" class="btn small" type="button">↩ Undo</button>
+            <button id="btn-flip" class="btn small" type="button">🔄 Flip board</button>
+            <button id="btn-pause" class="btn small hidden" type="button">⏸ Pause</button>
+          </div>
+          <div class="legend" style="margin-top:10px">
+            <span class="sw" style="background:#7ed491"></span>quiet move &nbsp;
+            <span class="sw" style="background:#d64541"></span>capture &nbsp;
+            <span class="sw" style="background:#ffd964"></span>selected / last move
+          </div>
+        </div>
+        <div class="card history-card" style="padding:14px">
+          <h2 style="font-size:17px">Move history</h2>
+          <ol id="history"></ol>
+        </div>
+        <div class="card" style="padding:14px">
+          <h2 style="font-size:17px">🏆 Play this game in the Jungle Arena</h2>
+          <p style="line-height:1.55;color:#e6dfc9;font-size:14px">Download the exact Arena entrant for this game, then open the Arena's Upload page, choose the file, wait for every admission stage to pass, and pick <b>Play in left seat</b> or <b>Play in right seat</b>.</p>
+          <p style="font-size:13px;color:var(--sage);margin-top:8px">File: <b id="wasm-name"></b><br>SHA-256: <span class="sha" id="wasm-sha"></span></p>
+          <div class="btn-row" style="margin-top:10px">
+            <button id="btn-download" class="btn small" type="button">⬇ Download Arena .wasm</button>
+            <a id="arena-link" class="btn small" style="text-decoration:none;text-align:center" href="https://jungle-leaderboard.pages.dev/arena/upload/" target="_blank" rel="noopener">Open Arena Upload ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>Emerald Jungle · rules profile desktop-jungle-v2 · engine runs locally — no network needed after this file loads.</footer>
+
+<script>
+"use strict";
+window.__EMERALD__ = /*__EMERALD_JSON__*/;
+</script>
+<script>
+"use strict";
+/*__APP_JS__*/
+</script>
+</body>
+</html>

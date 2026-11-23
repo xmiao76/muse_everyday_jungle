@@ -1,0 +1,11 @@
+# Single source of identity for the component info(), the standalone menu,
+# the release filename, README and SHA256 records.
+# model / code-agent were decided during implementation (session attribution).
+title = "Emerald Jungle"
+id = "emerald"
+version = "1.0.0"
+model = "muse-wonder-1.0"
+code_agent = "DeepSeek Harness"
+engine_version = "emerald-engine 1.0.0"
+runtime = "Rust / WebAssembly Component (wasm32-unknown-unknown)"
+github_url = "https://github.com/xmiao76/muse_everyday_jungle"
