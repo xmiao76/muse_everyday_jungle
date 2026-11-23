@@ -47,17 +47,20 @@ export function slugSegment(raw) {
     .replace(/^-+|-+$/g, '');
 }
 
-/** Title in code from the identity constants (brief: never hand-typed). */
+/** Title in code from the identity constants (brief: never hand-typed).
+ * No `Jungle` prefix; `official` appends as the empty string. */
 export function identityTitle(id = loadIdentity()) {
-  let t = `Jungle — ${id.model} · ${id.codeAgent}`;
-  if (id.modelPlatform) t += ` · ${id.modelPlatform}`;
+  let t = `${id.model} · ${id.codeAgent}`;
+  if (id.modelPlatform && id.modelPlatform !== 'official') t += ` · ${id.modelPlatform}`;
   return t;
 }
 
-/** Release filename from the same constants. Platform segment present iff non-empty. */
+/** Release filename from the same constants; no `jungle` prefix. The
+ * platform segment follows the title rule: only when non-empty and not
+ * `official`. */
 export function arenaFilename(id = loadIdentity()) {
-  const parts = ['jungle', slugSegment(id.model), slugSegment(id.codeAgent)];
-  if (id.modelPlatform) parts.push(slugSegment(id.modelPlatform));
+  const parts = [slugSegment(id.model), slugSegment(id.codeAgent)];
+  if (id.modelPlatform && id.modelPlatform !== 'official') parts.push(slugSegment(id.modelPlatform));
   parts.push(id.gameVersion);
   return parts.join('-') + '.wasm';
 }

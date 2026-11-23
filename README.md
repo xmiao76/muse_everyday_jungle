@@ -1,7 +1,7 @@
-# Jungle — muse-spark-1.3 · muse-spark-1.3-contributor · official
+# muse-spark-1.3 · muse-spark-1.3-contributor
 
 A polished, independently playable **Jungle (Dou Shou Qi)** game for the browser,
-plus a single-file **Jungle Arena entrant** (`jungle-muse-spark-1-3-muse-spark-1-3-contributor-official-1.0.0.wasm`).
+plus a single-file **Jungle Arena entrant** (`muse-spark-1-3-muse-spark-1-3-contributor-1.0.0.wasm`).
 Built from one Rust core (rules + AI + software renderer) with a TypeScript web
 shell. Spec: `jungle_prompt.md` (kept in this repo as the complete brief).
 
@@ -23,7 +23,7 @@ shell. Spec: `jungle_prompt.md` (kept in this repo as the complete brief).
 
 | Field | Value |
 |---|---|
-| Title | Jungle — muse-spark-1.3 · muse-spark-1.3-contributor · official |
+| Title | muse-spark-1.3 · muse-spark-1.3-contributor |
 | Game version | 1.0.0 |
 | Model | muse-spark-1.3 |
 | Code agent | muse-spark-1.3-contributor |
@@ -31,9 +31,9 @@ shell. Spec: `jungle_prompt.md` (kept in this repo as the complete brief).
 | GitHub | https://github.com/muse-everyday/muse_everyday_jungle |
 | Engine version / runtime | 1.0.0 · rust+wasm32-unknown-unknown / web |
 | Rules | desktop-jungle-v2 · `a457bbc0…f3fdc57` |
-| Release file | `release/jungle-muse-spark-1-3-muse-spark-1-3-contributor-official-1.0.0.wasm` (116,268 bytes) |
-| SHA-256 (`.wasm`) | `085543d1de5f15ad6af4524a9d42b86b74bfff4934136d99804c459bc6adb900` |
-| SHA-256 (`index.html`) | `67ded04906250faf04ec875ede5ef37a49f2c7d989266d8ad3fe566b45b4d591` |
+| Release file | `release/muse-spark-1-3-muse-spark-1-3-contributor-1.0.0.wasm` (116,357 bytes) |
+| SHA-256 (`.wasm`) | `110f422ce9bcb8926f4547cdd32376aaed56974b0e62c7215095a9e1a1aec5d9` |
+| SHA-256 (`index.html`) | `a7ca94c88c55ea8396199fb24a1e955e1d6bb1377e3026c81f4adf88819a80ea` |
 
 `release/SHA256.txt` carries both hashes. The in-game *Arena entrant* card shows
 the same values; the **Download Arena .wasm** button verifies the hash before

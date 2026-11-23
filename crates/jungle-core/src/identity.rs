@@ -129,22 +129,20 @@ pub fn slug_segment(raw: &str) -> String {
 }
 
 /// Title built in code from the identity constants (brief: never hand-typed).
+/// No `Jungle` prefix; the `official` platform appends as the empty string.
 pub fn title(id: &Identity) -> String {
-    let mut t = format!("Jungle — {} · {}", id.model, id.code_agent);
-    if !id.model_platform.is_empty() {
+    let mut t = format!("{} · {}", id.model, id.code_agent);
+    if !id.model_platform.is_empty() && id.model_platform != "official" {
         t.push_str(&format!(" · {}", id.model_platform));
     }
     t
 }
 
-/// Release filename; the platform segment is present iff non-empty.
+/// Release filename; no `jungle` prefix. The platform segment follows the
+/// title rule: present only when non-empty and not `official`.
 pub fn arena_filename(id: &Identity) -> String {
-    let mut parts = vec![
-        "jungle".to_string(),
-        slug_segment(&id.model),
-        slug_segment(&id.code_agent),
-    ];
-    if !id.model_platform.is_empty() {
+    let mut parts = vec![slug_segment(&id.model), slug_segment(&id.code_agent)];
+    if !id.model_platform.is_empty() && id.model_platform != "official" {
         parts.push(slug_segment(&id.model_platform));
     }
     parts.push(id.game_version.clone());
@@ -174,28 +172,38 @@ mod tests {
         assert_eq!(slug_segment(&id.code_agent), "claudecode");
         assert_eq!(
             arena_filename(&id),
-            "jungle-claude-opus-5-5-claudecode-official-1.1.0.wasm"
+            "claude-opus-5-5-claudecode-1.1.0.wasm"
         );
+        assert_eq!(title(&id), "Claude-Opus-5.5 · ClaudeCode");
+        // Metadata still stores `official`; only the name omits it.
+        assert_eq!(id.model_platform, "official");
+    }
+
+    #[test]
+    fn named_platform_kept() {
+        let mut id = ex();
+        id.model_platform = "SomeProvider".to_string();
         assert_eq!(
-            title(&id),
-            "Jungle — Claude-Opus-5.5 · ClaudeCode · official"
+            arena_filename(&id),
+            "claude-opus-5-5-claudecode-someprovider-1.1.0.wasm"
         );
+        assert_eq!(title(&id), "Claude-Opus-5.5 · ClaudeCode · SomeProvider");
     }
 
     #[test]
     fn empty_platform_omitted() {
         let mut id = ex();
         id.model_platform.clear();
-        assert_eq!(arena_filename(&id), "jungle-claude-opus-5-5-claudecode-1.1.0.wasm");
-        assert_eq!(title(&id), "Jungle — Claude-Opus-5.5 · ClaudeCode");
+        assert_eq!(arena_filename(&id), "claude-opus-5-5-claudecode-1.1.0.wasm");
+        assert_eq!(title(&id), "Claude-Opus-5.5 · ClaudeCode");
     }
 
     #[test]
     fn repo_identity_valid_and_derived() {
         let id = load();
         assert!(validate(&id).is_empty(), "{:?}", validate(&id));
-        assert_eq!(title(&id), format!("Jungle — {} · {} · {}", id.model, id.code_agent, id.model_platform));
-        assert!(arena_filename(&id).starts_with("jungle-"));
+        assert_eq!(title(&id), format!("{} · {}", id.model, id.code_agent));
         assert!(arena_filename(&id).ends_with(&format!("-{}.wasm", id.game_version)));
+        assert!(!arena_filename(&id).starts_with("jungle-"));
     }
 }
