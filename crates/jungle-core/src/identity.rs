@@ -23,15 +23,23 @@ pub fn slugify(segment: &str) -> String {
     out
 }
 
-/// `jungle-<model>-<code-agent>[-<model-platform>]-<version>.wasm` from the
-/// given identity values. The platform segment is present whenever the
-/// platform is non-empty (`official` included) and omitted only when empty;
-/// the version keeps its dots.
+/// Does this platform add a naming segment? Only a non-empty platform that
+/// is not `official` does — `official` (like empty) appends as the empty
+/// string. This is a naming rule only; metadata still stores `official`.
+fn platform_adds_segment(model_platform: &str) -> bool {
+    let p = model_platform.trim();
+    !p.is_empty() && p != "official"
+}
+
+/// `<model>-<code-agent>[-<model-platform>]-<version>.wasm` from the given
+/// identity values (no `jungle` prefix; the slugified form of the title
+/// parts, plus the version). The platform segment follows
+/// `platform_adds_segment`; the version keeps its dots.
 pub fn arena_filename_for(model: &str, code_agent: &str, model_platform: &str, version: &str) -> String {
-    let mut name = format!("jungle-{}-{}", slugify(model), slugify(code_agent));
-    if !model_platform.is_empty() {
+    let mut name = format!("{}-{}", slugify(model), slugify(code_agent));
+    if platform_adds_segment(model_platform) {
         name.push('-');
-        name.push_str(&slugify(model_platform));
+        name.push_str(&slugify(model_platform.trim()));
     }
     name.push('-');
     name.push_str(version);
@@ -45,13 +53,14 @@ pub fn arena_filename() -> String {
 }
 
 /// The game title, built from the identity parts (never hand-typed):
-/// `Jungle — <model> · <code-agent>` plus ` · <model-platform>` whenever the
-/// platform is non-empty. Parts are verbatim (trimmed, not slugified); the
-/// title never contains the version and is stable across releases of the
-/// same identity — the Arena groups entries by it.
+/// `<model> · <code-agent>` plus ` · <model-platform>` only when the
+/// platform adds a segment (non-empty and not `official`). Parts are
+/// verbatim (trimmed, not slugified); the title never contains the version
+/// and is stable across releases of the same identity — the Arena groups
+/// entries by it, with `official` and empty naming identically.
 pub fn game_title_for(model: &str, code_agent: &str, model_platform: &str) -> String {
-    let mut title = format!("Jungle \u{2014} {} \u{b7} {}", model.trim(), code_agent.trim());
-    if !model_platform.trim().is_empty() {
+    let mut title = format!("{} \u{b7} {}", model.trim(), code_agent.trim());
+    if platform_adds_segment(model_platform) {
         title.push_str(&format!(" \u{b7} {}", model_platform.trim()));
     }
     title
@@ -81,9 +90,14 @@ mod tests {
 
     #[test]
     fn brief_example() {
+        // Brief examples: `official` adds no segment; a named provider does.
         assert_eq!(
             arena_filename_for("Claude-Opus-5.5", "ClaudeCode", "official", "1.1.0"),
-            "jungle-claude-opus-5-5-claudecode-official-1.1.0.wasm"
+            "claude-opus-5-5-claudecode-1.1.0.wasm"
+        );
+        assert_eq!(
+            arena_filename_for("Claude-Opus-5.5", "ClaudeCode", "SomeProvider", "1.1.0"),
+            "claude-opus-5-5-claudecode-someprovider-1.1.0.wasm"
         );
     }
 
@@ -91,27 +105,31 @@ mod tests {
     fn own_release_filename() {
         assert_eq!(
             arena_filename(),
-            "jungle-muse-wonder-1-0-contributor-deepseek-harness-official-1.3.0.wasm"
+            "muse-wonder-1-0-contributor-deepseek-harness-1.4.0.wasm"
         );
         validate_identity().unwrap();
     }
 
     #[test]
     fn title_composition() {
-        // The brief's example.
+        // Brief examples.
         assert_eq!(
             game_title_for("Claude-Opus-5.5", "ClaudeCode", "official"),
-            "Jungle \u{2014} Claude-Opus-5.5 \u{b7} ClaudeCode \u{b7} official"
+            "Claude-Opus-5.5 \u{b7} ClaudeCode"
         );
-        // Our title: verbatim parts, platform included, no version.
+        assert_eq!(
+            game_title_for("Claude-Opus-5.5", "ClaudeCode", "SomeProvider"),
+            "Claude-Opus-5.5 \u{b7} ClaudeCode \u{b7} SomeProvider"
+        );
+        // Our title: verbatim parts, `official` adds nothing, no version.
         assert_eq!(
             game_title(),
-            "Jungle \u{2014} muse-wonder-1.0-contributor \u{b7} DeepSeek Harness \u{b7} official"
+            "muse-wonder-1.0-contributor \u{b7} DeepSeek Harness"
         );
-        // Empty platform omits the segment; parts are trimmed.
+        // Empty names identically to official; parts are trimmed.
         assert_eq!(
             game_title_for(" Claude-Opus-5.5 ", " ClaudeCode ", ""),
-            "Jungle \u{2014} Claude-Opus-5.5 \u{b7} ClaudeCode"
+            "Claude-Opus-5.5 \u{b7} ClaudeCode"
         );
     }
 
@@ -119,7 +137,7 @@ mod tests {
     fn empty_platform_omits_segment() {
         assert_eq!(
             arena_filename_for("Claude-Opus-5.5", "ClaudeCode", "", "1.1.0"),
-            "jungle-claude-opus-5-5-claudecode-1.1.0.wasm"
+            "claude-opus-5-5-claudecode-1.1.0.wasm"
         );
     }
 

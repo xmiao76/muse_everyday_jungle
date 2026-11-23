@@ -1,2 +1,2 @@
-3c0eca32ee41b0110c4cd2be9fd6113ff2b45641f45d62becf6327096f48b930  jungle-muse-wonder-1-0-contributor-deepseek-harness-official-1.3.0.wasm
-3df2077d4c845b898a1e606041360bff9187f16f7ccc52da89969df11a976b92  index.html
+aee89a54d93bfc857d7e28ad05abd36cf99834337eac8ff31da4108faae1c2d2  muse-wonder-1-0-contributor-deepseek-harness-1.4.0.wasm
+34078a8554a3fc23a876f6c5f662e19316a03ca334adb618ae780e925b5135a1  index.html

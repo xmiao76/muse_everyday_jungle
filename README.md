@@ -1,15 +1,17 @@
-# Jungle — muse-wonder-1.0-contributor · DeepSeek Harness · official
+# muse-wonder-1.0-contributor · DeepSeek Harness
 
 Rules release 1.1.0 plays **desktop-jungle-v2**, which adds the
 third-repetition draw over 1.0.0 (`desktop-jungle-v1`, no repetition draw);
 the two rulesets are not interchangeable, so 1.1.0 is a new Arena entrant.
 Release 1.2.0 adds the `model-platform` metadata field and the identity-
 derived release filename; game rules and strategy are unchanged from 1.1.0.
-Release 1.3.0 composes the metadata `title` itself from the identity parts
-(`Jungle — <model> · <code-agent> · <model-platform>`), built in code
-and never hand-typed; because the Arena groups by title this is a new
-program line on the leaderboard, while 1.1.0/1.2.0 remain under their
-previous title in git history.
+Release 1.3.0 composed the metadata `title` from the identity parts,
+built in code and never hand-typed. Release 1.4.0 simplifies the naming:
+no `Jungle` prefix, and the `official` platform (like an empty one) adds
+no segment to either the title or the filename — so the title is
+`<model> · <code-agent>` and the file `<model>-<code-agent>-<version>.wasm`.
+The metadata `model-platform` still stores `official`. Each title change
+starts a new Arena program line; earlier releases stay in git history.
 
 ## Identity & release filename
 
@@ -18,10 +20,10 @@ and this README — derive from the one **`identity.json`** at the repo root
 (Rust constants are generated from it by `crates/jungle-core/build.rs`;
 `scripts/identity.mjs` is the same logic for Node; the web build injects it
 into the page). The entrant is named
-`jungle-<model>-<code-agent>[-<model-platform>]-<version>.wasm`: each segment
-lowercased, runs of characters outside `a-z0-9` collapsed to one hyphen,
-edge hyphens trimmed, version dots kept; the platform segment appears
-whenever the platform is non-empty. Ours (model
+`<model>-<code-agent>[-<model-platform>]-<version>.wasm` (no prefix): each
+segment lowercased, runs of characters outside `a-z0-9` collapsed to one
+hyphen, edge hyphens trimmed, version dots kept; the platform segment
+appears only when the platform is non-empty and not `official`. Ours (model
 `muse-wonder-1.0-contributor`, code agent `DeepSeek Harness`, platform
 `official`, version `1.2.0`) is the file linked above.
 
@@ -31,13 +33,13 @@ the traps, and enter the rival den — the rat swims, the lion leaps, and even
 the elephant fears the rat.
 
 - **Play now, no build:** open [`release/index.html`](release/index.html) in a browser (even via `file://`). It is one self-contained file — engine, styles and the Arena binary are inlined, no server or network needed.
-- **Arena entrant:** [`release/jungle-muse-wonder-1-0-contributor-deepseek-harness-official-1.3.0.wasm`](release/jungle-muse-wonder-1-0-contributor-deepseek-harness-official-1.3.0.wasm) — upload it on the Jungle Arena's Upload page, wait for every admission stage to pass, then pick **Play in left seat** or **Play in right seat**.
+- **Arena entrant:** [`release/muse-wonder-1-0-contributor-deepseek-harness-1.4.0.wasm`](release/muse-wonder-1-0-contributor-deepseek-harness-1.4.0.wasm) — upload it on the Jungle Arena's Upload page, wait for every admission stage to pass, then pick **Play in left seat** or **Play in right seat**.
 - **Live URL:** not deployed in this scope (local verified release). To deploy: `wrangler pages deploy release` or Cloudflare Pages Git integration serving `release/`.
 
 | | |
 |---|---|
-| Title | Jungle — muse-wonder-1.0-contributor · DeepSeek Harness · official (built from the identity parts; never contains the version) |
-| Version | game 1.3.0 · engine 1.3.0 |
+| Title | muse-wonder-1.0-contributor · DeepSeek Harness (built from the identity parts; never contains the version) |
+| Version | game 1.4.0 · engine 1.4.0 |
 | Model platform | official |
 | Model | muse-wonder-1.0-contributor |
 | Code agent | DeepSeek Harness |
@@ -49,8 +51,8 @@ Release hashes are in [`release/SHA256.txt`](release/SHA256.txt) and were
 verified at build time:
 
 ```
-3c0eca32ee41b0110c4cd2be9fd6113ff2b45641f45d62becf6327096f48b930  jungle-muse-wonder-1-0-contributor-deepseek-harness-official-1.3.0.wasm
-3df2077d4c845b898a1e606041360bff9187f16f7ccc52da89969df11a976b92  index.html
+aee89a54d93bfc857d7e28ad05abd36cf99834337eac8ff31da4108faae1c2d2  muse-wonder-1-0-contributor-deepseek-harness-1.4.0.wasm
+34078a8554a3fc23a876f6c5f662e19316a03ca334adb618ae780e925b5135a1  index.html
 ```
 
 ## How to play
@@ -127,7 +129,7 @@ node tests/parity.mjs                     # web engine vs component parity
 node scripts/selfplay.mjs 40 20000        # strength vs greedy baseline
 node scripts/render-frames.mjs            # Arena frame PNGs -> docs/evidence
 node tests/e2e/run.mjs                    # browser E2E (system Chrome/Edge)
-wasm-tools component wit release/jungle-muse-wonder-1-0-contributor-deepseek-harness-official-1.3.0.wasm   # inspect world
+wasm-tools component wit release/muse-wonder-1-0-contributor-deepseek-harness-1.4.0.wasm   # inspect world
 ```
 
 Local development: build with `pnpm run release`, then open
@@ -137,7 +139,7 @@ is the product). Test evidence, screenshots and the strength report live in
 
 ## Release
 
-`release/index.html` and `release/jungle-muse-wonder-1-0-contributor-deepseek-harness-official-1.3.0.wasm` are
+`release/index.html` and `release/muse-wonder-1-0-contributor-deepseek-harness-1.4.0.wasm` are
 committed together; a fresh clone can play and upload with no build step.
 Keep the identity-built title identical across releases (the Arena groups by it) and bump
 `game-version` for each new entrant. Live Arena upload (milestone 6) is a

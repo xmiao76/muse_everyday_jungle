@@ -13,12 +13,19 @@ export function loadIdentity(root = process.cwd()) {
   return id;
 }
 
+/// Does this platform add a naming segment? Only a non-empty platform that
+/// is not `official` does (naming rule only; metadata still stores it).
+export function platformAddsSegment(platform) {
+  const p = platform.trim();
+  return p !== '' && p !== 'official';
+}
+
 /// The game title, built from the identity parts (never hand-typed):
-/// `Jungle — <model> · <code-agent>` plus ` · <model-platform>` whenever the
-/// platform is non-empty. Parts verbatim (trimmed, not slugified).
+/// `<model> · <code-agent>` plus ` · <model-platform>` only when the
+/// platform adds a segment. Parts verbatim (trimmed, not slugified).
 export function gameTitle(id = loadIdentity()) {
-  let title = `Jungle \u2014 ${id.model.trim()} \u00b7 ${id.codeAgent.trim()}`;
-  if (id.modelPlatform.trim()) title += ` \u00b7 ${id.modelPlatform.trim()}`;
+  let title = `${id.model.trim()} \u00b7 ${id.codeAgent.trim()}`;
+  if (platformAddsSegment(id.modelPlatform)) title += ` \u00b7 ${id.modelPlatform.trim()}`;
   return title;
 }
 
@@ -39,14 +46,14 @@ export function slugify(segment) {
   return out;
 }
 
-/// jungle-<model>-<code-agent>[-<model-platform>]-<version>.wasm
-/// Platform segment present iff non-empty; version keeps its dots.
+/// <model>-<code-agent>[-<model-platform>]-<version>.wasm (no prefix).
+/// Platform segment only when the platform adds a segment; version keeps dots.
 export function arenaFilename(id = loadIdentity()) {
   for (const [label, v] of [['model', id.model], ['code-agent', id.codeAgent], ['game-version', id.gameVersion]]) {
     if (!slugify(v)) throw new Error(`identity field ${label} slugifies to empty`);
   }
-  if (id.modelPlatform && !slugify(id.modelPlatform)) throw new Error('identity field model-platform slugifies to empty');
-  let name = `jungle-${slugify(id.model)}-${slugify(id.codeAgent)}`;
-  if (id.modelPlatform) name += `-${slugify(id.modelPlatform)}`;
+  if (platformAddsSegment(id.modelPlatform) && !slugify(id.modelPlatform)) throw new Error('identity field model-platform slugifies to empty');
+  let name = `${slugify(id.model)}-${slugify(id.codeAgent)}`;
+  if (platformAddsSegment(id.modelPlatform)) name += `-${slugify(id.modelPlatform.trim())}`;
   return `${name}-${id.gameVersion}.wasm`;
 }
