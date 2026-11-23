@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# The canonical rules profile is hashed byte-for-byte; never convert its line endings
+/rules/desktop-jungle-v2.json text eol=lf
