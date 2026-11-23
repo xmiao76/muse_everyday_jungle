@@ -85,7 +85,7 @@ impl Guest for Component {
     fn info() -> Metadata {
         // Identity comes only from jungle_core::identity (identity.json).
         Metadata {
-            title: jungle_core::identity::TITLE.to_string(),
+            title: jungle_core::identity::game_title(),
             game_version: jungle_core::identity::GAME_VERSION.to_string(),
             model: jungle_core::identity::MODEL.to_string(),
             code_agent: jungle_core::identity::CODE_AGENT.to_string(),

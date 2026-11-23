@@ -6,10 +6,11 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { arenaFilename, loadIdentity } from './identity.mjs';
+import { arenaFilename, gameTitle, loadIdentity } from './identity.mjs';
 
 const ROOT = process.cwd();
 const IDENTITY = loadIdentity(ROOT);
+const GAME_TITLE = gameTitle(IDENTITY);
 const ARENA_FILE = arenaFilename(IDENTITY);
 const EXPECTED_DIGEST = 'a457bbc009e975a9eafe5ff1f8fa40ca2548f2a689b121c8c4ed99dd0f3fdc57';
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
@@ -74,7 +75,7 @@ workerSrc = workerSrc.replace('/*__ENGINE_GLUE__*/', () => glue);
 workerSrc = workerSrc.replace('__ENGINE_WASM_B64__', engineBytes.toString('base64'));
 
 let mainJs = readFileSync(join(ROOT, 'apps/web/src/main.js'), 'utf8');
-mainJs = mainJs.replace('__IDENTITY_JSON__', () => JSON.stringify(IDENTITY));
+mainJs = mainJs.replace('__IDENTITY_JSON__', () => JSON.stringify({ ...IDENTITY, title: GAME_TITLE }));
 mainJs = mainJs.replace('__ARENA_FILENAME_JSON__', () => JSON.stringify(ARENA_FILE));
 mainJs = mainJs.replace('__ARENA_WASM_B64__', arenaBytes.toString('base64'));
 mainJs = mainJs.replace('__ARENA_SHA256__', arenaSha);
@@ -85,9 +86,11 @@ mainJs = mainJs.replaceAll('</script', '<\\/script');
 
 const css = readFileSync(join(ROOT, 'apps/web/src/style.css'), 'utf8');
 let html = readFileSync(join(ROOT, 'apps/web/index.template.html'), 'utf8');
+html = html.replaceAll('__GAME_TITLE__', () => GAME_TITLE);
+html = html.replaceAll('__GAME_VERSION__', () => IDENTITY.gameVersion);
 html = html.replace('/*__CSS__*/', () => css);
 html = html.replace('/*__MAIN_JS__*/', () => mainJs);
-if (html.includes('__ARENA') || html.includes('__WORKER') || html.includes('__ENGINE') || html.includes('__IDENTITY') || html.includes('__MAIN_JS__') || html.includes('__CSS__')) {
+if (html.includes('__ARENA') || html.includes('__WORKER') || html.includes('__ENGINE') || html.includes('__IDENTITY') || html.includes('__GAME_') || html.includes('__MAIN_JS__') || html.includes('__CSS__')) {
   console.error('unreplaced template token remains');
   process.exit(1);
 }

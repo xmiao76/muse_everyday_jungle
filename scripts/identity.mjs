@@ -7,10 +7,19 @@ import { join } from 'node:path';
 
 export function loadIdentity(root = process.cwd()) {
   const id = JSON.parse(readFileSync(join(root, 'identity.json'), 'utf8'));
-  for (const k of ['title', 'gameVersion', 'model', 'codeAgent', 'modelPlatform', 'githubUrl', 'engineVersion', 'runtime']) {
+  for (const k of ['gameVersion', 'model', 'codeAgent', 'modelPlatform', 'githubUrl', 'engineVersion', 'runtime']) {
     if (typeof id[k] !== 'string') throw new Error(`identity.json: field "${k}" missing or not a string`);
   }
   return id;
+}
+
+/// The game title, built from the identity parts (never hand-typed):
+/// `Jungle — <model> · <code-agent>` plus ` · <model-platform>` whenever the
+/// platform is non-empty. Parts verbatim (trimmed, not slugified).
+export function gameTitle(id = loadIdentity()) {
+  let title = `Jungle \u2014 ${id.model.trim()} \u00b7 ${id.codeAgent.trim()}`;
+  if (id.modelPlatform.trim()) title += ` \u00b7 ${id.modelPlatform.trim()}`;
+  return title;
 }
 
 /// Lowercase; every run of chars outside a-z0-9 collapses to one hyphen;

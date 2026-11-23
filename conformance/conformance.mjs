@@ -7,7 +7,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { Game, legalMoves } from './rules.mjs';
 import { loadInstance, playMatch } from './host.mjs';
 
-import { arenaFilename, loadIdentity } from '../scripts/identity.mjs';
+import { arenaFilename, gameTitle, loadIdentity } from '../scripts/identity.mjs';
 import { basename } from 'node:path';
 const wasmPath = process.argv[2] || `release/${arenaFilename()}`;
 const fixturePath = 'build/fixture-opponent.wasm';
@@ -60,9 +60,11 @@ assert.ok(meta.githubUrl.startsWith('https://github.com/'), 'githubUrl must be a
 // and the file on disk must carry the identity-derived release filename.
 const identity = loadIdentity();
 assert.equal(basename(wasmPath), arenaFilename(identity), 'release filename does not match identity');
+assert.equal(meta.title, gameTitle(identity), 'title must be composed from the identity parts');
+assert.ok(!meta.title.includes(meta.gameVersion), 'title must never contain the version');
 assert.deepEqual(
   {
-    title: meta.title, gameVersion: meta.gameVersion, model: meta.model, codeAgent: meta.codeAgent,
+    gameVersion: meta.gameVersion, model: meta.model, codeAgent: meta.codeAgent,
     modelPlatform: meta.modelPlatform, githubUrl: meta.githubUrl, engineVersion: meta.engineVersion,
     runtime: meta.runtime,
   },

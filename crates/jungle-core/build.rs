@@ -5,8 +5,7 @@ use std::env;
 use std::fs;
 use std::path::Path;
 
-const FIELDS: [(&str, &str); 8] = [
-    ("title", "TITLE"),
+const FIELDS: [(&str, &str); 7] = [
     ("gameVersion", "GAME_VERSION"),
     ("model", "MODEL"),
     ("codeAgent", "CODE_AGENT"),

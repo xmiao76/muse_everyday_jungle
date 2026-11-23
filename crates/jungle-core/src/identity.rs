@@ -44,6 +44,24 @@ pub fn arena_filename() -> String {
     arena_filename_for(MODEL, CODE_AGENT, MODEL_PLATFORM, GAME_VERSION)
 }
 
+/// The game title, built from the identity parts (never hand-typed):
+/// `Jungle — <model> · <code-agent>` plus ` · <model-platform>` whenever the
+/// platform is non-empty. Parts are verbatim (trimmed, not slugified); the
+/// title never contains the version and is stable across releases of the
+/// same identity — the Arena groups entries by it.
+pub fn game_title_for(model: &str, code_agent: &str, model_platform: &str) -> String {
+    let mut title = format!("Jungle \u{2014} {} \u{b7} {}", model.trim(), code_agent.trim());
+    if !model_platform.trim().is_empty() {
+        title.push_str(&format!(" \u{b7} {}", model_platform.trim()));
+    }
+    title
+}
+
+/// This build's game title.
+pub fn game_title() -> String {
+    game_title_for(MODEL, CODE_AGENT, MODEL_PLATFORM)
+}
+
 /// A required filename segment must not slugify to nothing.
 pub fn validate_identity() -> Result<(), String> {
     for (label, value) in [("model", MODEL), ("code-agent", CODE_AGENT), ("game-version", GAME_VERSION)] {
@@ -73,9 +91,28 @@ mod tests {
     fn own_release_filename() {
         assert_eq!(
             arena_filename(),
-            "jungle-muse-wonder-1-0-contributor-deepseek-harness-official-1.2.0.wasm"
+            "jungle-muse-wonder-1-0-contributor-deepseek-harness-official-1.3.0.wasm"
         );
         validate_identity().unwrap();
+    }
+
+    #[test]
+    fn title_composition() {
+        // The brief's example.
+        assert_eq!(
+            game_title_for("Claude-Opus-5.5", "ClaudeCode", "official"),
+            "Jungle \u{2014} Claude-Opus-5.5 \u{b7} ClaudeCode \u{b7} official"
+        );
+        // Our title: verbatim parts, platform included, no version.
+        assert_eq!(
+            game_title(),
+            "Jungle \u{2014} muse-wonder-1.0-contributor \u{b7} DeepSeek Harness \u{b7} official"
+        );
+        // Empty platform omits the segment; parts are trimmed.
+        assert_eq!(
+            game_title_for(" Claude-Opus-5.5 ", " ClaudeCode ", ""),
+            "Jungle \u{2014} Claude-Opus-5.5 \u{b7} ClaudeCode"
+        );
     }
 
     #[test]

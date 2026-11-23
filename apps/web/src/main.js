@@ -470,6 +470,7 @@ async function downloadWasm() {
 
 /* ---------------- boot ---------------- */
 async function boot() {
+  document.title = META.title; // composed game title (identity-derived)
   // static identity blocks
   $('metaBlock').innerHTML =
     `<div><b>Model:</b> ${META.model}</div><div><b>Code agent:</b> ${META.codeAgent}</div>` +

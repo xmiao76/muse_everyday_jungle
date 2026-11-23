@@ -65,7 +65,7 @@ pub fn engine_info() -> String {
     use jungle_core::identity as id;
     format!(
         "{{\"title\":\"{}\",\"gameVersion\":\"{}\",\"model\":\"{}\",\"codeAgent\":\"{}\",\"modelPlatform\":\"{}\",\"githubUrl\":\"{}\",\"engineVersion\":\"{}\",\"runtime\":\"{}\",\"rulesId\":\"{}\",\"rulesDigest\":\"{}\"}}",
-        id::TITLE, id::GAME_VERSION, id::MODEL, id::CODE_AGENT, id::MODEL_PLATFORM,
+        id::game_title(), id::GAME_VERSION, id::MODEL, id::CODE_AGENT, id::MODEL_PLATFORM,
         id::GITHUB_URL, id::ENGINE_VERSION, id::RUNTIME, RULES_ID, RULES_DIGEST
     )
 }

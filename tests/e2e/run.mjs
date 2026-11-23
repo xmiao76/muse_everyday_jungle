@@ -5,9 +5,10 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { arenaFilename } from '../../scripts/identity.mjs';
+import { arenaFilename, gameTitle } from '../../scripts/identity.mjs';
 
 const ARENA_FILE = arenaFilename();
+const GAME_TITLE = gameTitle();
 
 const CANDIDATES = [
   'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
@@ -34,6 +35,9 @@ await page.waitForSelector('#menu.active', { timeout: 20000 });
 await page.waitForFunction(() => window.__MUSE_JUNGLE__ && window.__MUSE_JUNGLE__.state.engineMode);
 const mode1 = await page.evaluate(() => window.__MUSE_JUNGLE__.state.engineMode);
 console.log(`engine mode: ${mode1}`);
+const pageTitle = await page.title();
+if (pageTitle !== GAME_TITLE) throw new Error(`page title "${pageTitle}" != composed title "${GAME_TITLE}"`);
+console.log('composed game title OK:', pageTitle);
 const menuText = await page.evaluate(() => document.getElementById('metaBlock').textContent + '|' + document.querySelector('footer').textContent);
 if (!menuText.includes('official')) throw new Error('model platform (official) not shown in menu/footer');
 console.log('model platform shown in menu/footer OK');
