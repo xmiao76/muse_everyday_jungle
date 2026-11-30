@@ -10,9 +10,9 @@ shell. Spec: `jungle_prompt.md` (kept in this repo as the complete brief).
 
 ## Play now
 
-- **Hosted site (verified live 2026-11-29):** https://muse-spark-1-3.muse-everyday-jungle.pages.dev
-  (preview deployment https://d93b1d45.muse-everyday-jungle.pages.dev;
-  production apex https://muse-everyday-jungle.pages.dev/ goes live when `main` is deployed).
+- **Hosted site (verified live 2026-11-29, production):** https://muse-everyday-jungle.pages.dev
+  (branch alias https://muse-spark-1-3.muse-everyday-jungle.pages.dev;
+  preview deployment https://d93b1d45.muse-everyday-jungle.pages.dev).
   Open the URL and press *Enter the jungle* — no build needed.
 - **No build:** double-click `release/index.html` (or open it via `file://`) and
   press *Enter the jungle*. No server, no network.
@@ -147,10 +147,12 @@ re-identity a release, then run `npm run release`.
   den storms; 100k vs 20k neutral (same engine). Tactical unit tests in
   `crates/jungle-core/tests/` (mate-in-1, free/poisoned captures).
 - Browser coverage: Chromium (Playwright headless, 2026-11-29) via the public
-  URL — menu ready, index 200 `text/html`, `.wasm` 200 `application/wasm` and
+  URLs — menu ready, index 200 `text/html`, `.wasm` 200 `application/wasm` and
   byte-identical to release, scripted Human-vs-AI move cycle with AI reply,
-  Download action byte-identical, no page errors (see `scripts/verify-live.mjs`,
-  `screenshots/menu-live.png`, `screenshots/game-live.png`). Earlier `file://`
+  Download action byte-identical, no page errors (see `scripts/verify-live.mjs`;
+  verified on both the branch alias and, after the `main` merge, the production
+  apex — `screenshots/menu-live.png`, `screenshots/game-live.png`,
+  `screenshots/menu-apex.png`, `screenshots/game-apex.png`). Earlier `file://`
   E2E likewise green with the engine in a Web Worker. Edge/Firefox/Safari
   pending (same single-file artifact; main-thread fallback covers workers that
   refuse blob workers).
@@ -167,8 +169,10 @@ screenshots/  jungle_prompt.md
 ```
 
 Cloudflare Pages project `muse-everyday-jungle` (account Xmiao76@gmail.com):
-deployed 2026-11-29 via `wrangler pages deploy release` from branch
-`Muse-Spark-1.3` — verified live at
-https://muse-spark-1-3.muse-everyday-jungle.pages.dev
-(plus the deployment URL above). To publish the production apex, deploy from
-`main` (or connect the repo via Cloudflare Git integration serving `release/`).
+production deployment `d85adf48` from `main` (merge `62fc7c8`), verified live at
+https://muse-everyday-jungle.pages.dev on 2026-11-29 — preview deployment
+`d93b1d45` from branch `Muse-Spark-1.3` verified earlier the same day. Redeploy
+after any release change with
+`wrangler pages deploy release --project-name muse-everyday-jungle` from the
+matching branch (or connect the repo via Cloudflare Git integration serving
+`release/`).

@@ -3,7 +3,8 @@ import { chromium } from 'playwright';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const BASE = 'https://d93b1d45.muse-everyday-jungle.pages.dev';
+const BASE = process.env.LIVE_BASE || 'https://d93b1d45.muse-everyday-jungle.pages.dev';
+const SHOT = process.env.LIVE_SHOT || '';
 const ARENA_FILE = 'muse-spark-1-3-contributor-deepseek-harness-1.0.0.wasm';
 const results = [];
 const check = (name, cond, extra = '') => {
@@ -22,7 +23,7 @@ await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 60000 });
 await page.waitForSelector('#screen-menu.visible', { timeout: 30000 });
 check('live: menu ready (runtime startup)', true);
 await page.waitForTimeout(1000);
-await page.screenshot({ path: 'screenshots/menu-live.png' });
+await page.screenshot({ path: `screenshots/menu${SHOT}.png` });
 
 // Asset loading + MIME types via direct requests in the same context.
 const idxRes = await page.request.get(BASE + '/');
@@ -56,7 +57,7 @@ await page.waitForFunction(() => document.querySelectorAll('#history li').length
 const t0 = Date.now();
 await page.waitForFunction(() => document.querySelectorAll('#history li').length >= 2, null, { timeout: 20000 });
 check('live: full move cycle (human + AI reply)', true, `${Date.now() - t0} ms AI`);
-await page.screenshot({ path: 'screenshots/game-live.png' });
+await page.screenshot({ path: `screenshots/game${SHOT}.png` });
 
 // Download action produces the exact release bytes.
 await page.click('#btn-menu');
