@@ -5,19 +5,17 @@ plus a single-file **Jungle Arena entrant** (`muse-spark-1-3-contributor-deepsee
 Built from one Rust core (rules + AI + software renderer) with a TypeScript web
 shell. Spec: `jungle_prompt.md` (kept in this repo as the complete brief).
 
-![Menu](screenshots/smoke-menu.png)
+![Menu](screenshots/menu-live.png)
 ![Mid-game](screenshots/game-mid.png)
 
 ## Play now
 
+- **Hosted site (verified live 2026-11-29):** https://muse-spark-1-3.muse-everyday-jungle.pages.dev
+  (preview deployment https://d93b1d45.muse-everyday-jungle.pages.dev;
+  production apex https://muse-everyday-jungle.pages.dev/ goes live when `main` is deployed).
+  Open the URL and press *Enter the jungle* — no build needed.
 - **No build:** double-click `release/index.html` (or open it via `file://`) and
   press *Enter the jungle*. No server, no network.
-- **Hosted site:** not yet deployed. Deploy the `release/` directory as a static
-  site (it is already a complete site: `index.html` + the `.wasm` + hashes):
-  ```sh
-  npx wrangler pages deploy release --project-name muse-everyday-jungle
-  ```
-  then play the public URL and finish a full game there.
 
 ## Identity (also reported by `info()` and shown in-game)
 
@@ -122,9 +120,12 @@ npm test             # identity + admission checklist + cross-build parity + mat
 node tests/e2e.mjs   # scripted Human-vs-AI, controls, download hash, Hard timing (needs Playwright browsers)
 node scripts/aivai-shot.mjs   # full AI-vs-AI game to a terminal + screenshots
 node scripts/strength.mjs     # head-to-head report (docs/strength-1.0.0.md)
+node scripts/verify-live.mjs  # live deployment check: startup, WASM MIME, move cycle, download hash
 npm run harness      # browser conformance host on :8901 (release binary vs fixture/self)
 npm run release      # one command: rules gate → component → web build →
                      # release/index.html + SHA256.txt → admission gate
+npx wrangler pages deploy release --project-name muse-everyday-jungle
+                     # deploy release/ to Cloudflare Pages (creates preview URL)
 ```
 
 Identity lives in one module: `identity.json` holds the raw constants and
@@ -145,9 +146,14 @@ re-identity a release, then run `npm run release`.
 - Strength: `docs/strength-1.0.0.md` — Hard beats Medium/Easy/fixture with
   den storms; 100k vs 20k neutral (same engine). Tactical unit tests in
   `crates/jungle-core/tests/` (mate-in-1, free/poisoned captures).
-- Browser coverage: Chromium (headless shell) via `file://` — full E2E green,
-  engine in Web Worker. Edge/Firefox/Safari pending (same single-file artifact;
-  main-thread fallback covers workers that refuse blob workers).
+- Browser coverage: Chromium (Playwright headless, 2026-11-29) via the public
+  URL — menu ready, index 200 `text/html`, `.wasm` 200 `application/wasm` and
+  byte-identical to release, scripted Human-vs-AI move cycle with AI reply,
+  Download action byte-identical, no page errors (see `scripts/verify-live.mjs`,
+  `screenshots/menu-live.png`, `screenshots/game-live.png`). Earlier `file://`
+  E2E likewise green with the engine in a Web Worker. Edge/Firefox/Safari
+  pending (same single-file artifact; main-thread fallback covers workers that
+  refuse blob workers).
 - Arena upload: pending (milestones 1–5 are the acceptance path here).
 
 ## Repository layout
@@ -160,5 +166,9 @@ docs/ (component-api, strength-1.0.0)  release/ (committed artifacts)
 screenshots/  jungle_prompt.md
 ```
 
-Cloudflare Pages: connect this repo (or `wrangler pages deploy release`);
-the live URL goes at the top of this README once deployed.
+Cloudflare Pages project `muse-everyday-jungle` (account Xmiao76@gmail.com):
+deployed 2026-11-29 via `wrangler pages deploy release` from branch
+`Muse-Spark-1.3` — verified live at
+https://muse-spark-1-3.muse-everyday-jungle.pages.dev
+(plus the deployment URL above). To publish the production apex, deploy from
+`main` (or connect the repo via Cloudflare Git integration serving `release/`).
