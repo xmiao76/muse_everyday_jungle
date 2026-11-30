@@ -2,7 +2,7 @@
   "model": "muse-spark-1.3-contributor",
   "codeAgent": "DeepSeek Harness",
   "modelPlatform": "official",
-  "githubUrl": "https://github.com/muse-everyday/muse_everyday_jungle",
+  "githubUrl": "https://github.com/xmiao76/muse_everyday_jungle",
   "gameVersion": "1.0.0",
   "engineVersion": "1.0.0",
   "runtime": "rust+wasm32-unknown-unknown"

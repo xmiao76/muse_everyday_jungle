@@ -26,12 +26,12 @@ shell. Spec: `jungle_prompt.md` (kept in this repo as the complete brief).
 | Model | muse-spark-1.3-contributor |
 | Code agent | DeepSeek Harness |
 | Model platform | official |
-| GitHub | https://github.com/muse-everyday/muse_everyday_jungle |
+| GitHub | https://github.com/xmiao76/muse_everyday_jungle |
 | Engine version / runtime | 1.0.0 · rust+wasm32-unknown-unknown / web |
 | Rules | desktop-jungle-v2 · `a457bbc0…f3fdc57` |
 | Release file | `release/muse-spark-1-3-contributor-deepseek-harness-1.0.0.wasm` (116,365 bytes) |
-| SHA-256 (`.wasm`) | `7859fc7443d70e5e981f4f0c3b93b160fde720a7deeeda3b4afaa3b336fdc81e` |
-| SHA-256 (`index.html`) | `0dc1ed5ed89bed9b919006aea23b1b57fb28ea8e874bee526f533f1f8d03a10f` |
+| SHA-256 (`.wasm`) | `4dfb24f03d4c9c45b0e50741c3f753bbdc86e3c848185c73eb9a0abe76a2b684` |
+| SHA-256 (`index.html`) | `e2661d5b01496d6a6b816ea69359be9d3166d3ceec3839b373a3c4f65c2cf7bc` |
 
 `release/SHA256.txt` carries both hashes. The in-game *Arena entrant* card shows
 the same values; the **Download Arena .wasm** button verifies the hash before
