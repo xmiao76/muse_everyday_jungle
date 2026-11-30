@@ -29,7 +29,7 @@ impl Guest for Component {
             model: "muse-wonder-1.0-contributor".to_string(),
             code_agent: "DeepSeek Harness".to_string(),
             model_platform: "".to_string(),
-            github_url: "https://github.com/qiyu0/muse-everyday-jungle".to_string(),
+            github_url: "https://github.com/xmiao76/muse_everyday_jungle".to_string(),
             engine_version: "".to_string(),
             runtime: "Rust wasm32-unknown-unknown wit-bindgen".to_string(),
             rules_id: RULES_ID.to_string(),

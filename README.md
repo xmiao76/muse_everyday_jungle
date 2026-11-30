@@ -33,26 +33,26 @@ the traps, and enter the rival den — the rat swims, the lion leaps, and even
 the elephant fears the rat.
 
 - **Play now, no build:** open [`release/index.html`](release/index.html) in a browser (even via `file://`). It is one self-contained file — engine, styles and the Arena binary are inlined, no server or network needed.
-- **Arena entrant:** [`release/muse-wonder-1-0-contributor-deepseek-harness-1.4.0.wasm`](release/muse-wonder-1-0-contributor-deepseek-harness-1.4.0.wasm) — upload it on the Jungle Arena's Upload page, wait for every admission stage to pass, then pick **Play in left seat** or **Play in right seat**.
-- **Live URL:** not deployed in this scope (local verified release). To deploy: `wrangler pages deploy release` or Cloudflare Pages Git integration serving `release/`.
+- **Arena entrant:** [`release/muse-wonder-1-0-contributor-deepseek-harness-1.5.0.wasm`](release/muse-wonder-1-0-contributor-deepseek-harness-1.5.0.wasm) — upload it on the Jungle Arena's Upload page, wait for every admission stage to pass, then pick **Play in left seat** or **Play in right seat**.
+- **Live URL:** https://muse-everyday-jungle.pages.dev (Cloudflare Pages, verified 2026-11-29: HTTP 200, engine in Web Worker, scripted human+AI round played, live `.wasm` SHA-256 equals the committed release file)
 
 | | |
 |---|---|
 | Title | muse-wonder-1.0-contributor · DeepSeek Harness (built from the identity parts; never contains the version) |
-| Version | game 1.4.0 · engine 1.4.0 |
+| Version | game 1.5.0 · engine 1.5.0 |
 | Model platform | official |
 | Model | muse-wonder-1.0-contributor |
 | Code agent | DeepSeek Harness |
 | Runtime | Rust `wasm32-unknown-unknown` + wit-bindgen (component); Rust + wasm-bindgen (standalone engine in a Web Worker, main-thread fallback) |
 | Rules | `desktop-jungle-v2` · digest `a457bbc009e975a9eafe5ff1f8fa40ca2548f2a689b121c8c4ed99dd0f3fdc57` |
-| Source | https://github.com/qiyu0/muse-everyday-jungle |
+| Source | https://github.com/xmiao76/muse_everyday_jungle |
 
 Release hashes are in [`release/SHA256.txt`](release/SHA256.txt) and were
 verified at build time:
 
 ```
-aee89a54d93bfc857d7e28ad05abd36cf99834337eac8ff31da4108faae1c2d2  muse-wonder-1-0-contributor-deepseek-harness-1.4.0.wasm
-34078a8554a3fc23a876f6c5f662e19316a03ca334adb618ae780e925b5135a1  index.html
+13a9da9a00e70acc61ba88d9e698d3ee06d4514d35be9ee06929b1c281eeb32e  muse-wonder-1-0-contributor-deepseek-harness-1.5.0.wasm
+88fcae532504cb66759e7c7ea22d25f572ee799bb1c3022ece442caed15d63f9  index.html
 ```
 
 ## How to play
@@ -129,7 +129,7 @@ node tests/parity.mjs                     # web engine vs component parity
 node scripts/selfplay.mjs 40 20000        # strength vs greedy baseline
 node scripts/render-frames.mjs            # Arena frame PNGs -> docs/evidence
 node tests/e2e/run.mjs                    # browser E2E (system Chrome/Edge)
-wasm-tools component wit release/muse-wonder-1-0-contributor-deepseek-harness-1.4.0.wasm   # inspect world
+wasm-tools component wit release/muse-wonder-1-0-contributor-deepseek-harness-1.5.0.wasm   # inspect world
 ```
 
 Local development: build with `pnpm run release`, then open
@@ -139,7 +139,7 @@ is the product). Test evidence, screenshots and the strength report live in
 
 ## Release
 
-`release/index.html` and `release/muse-wonder-1-0-contributor-deepseek-harness-1.4.0.wasm` are
+`release/index.html` and `release/muse-wonder-1-0-contributor-deepseek-harness-1.5.0.wasm` are
 committed together; a fresh clone can play and upload with no build step.
 Keep the identity-built title identical across releases (the Arena groups by it) and bump
 `game-version` for each new entrant. Live Arena upload (milestone 6) is a

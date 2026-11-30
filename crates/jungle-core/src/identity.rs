@@ -105,7 +105,7 @@ mod tests {
     fn own_release_filename() {
         assert_eq!(
             arena_filename(),
-            "muse-wonder-1-0-contributor-deepseek-harness-1.4.0.wasm"
+            "muse-wonder-1-0-contributor-deepseek-harness-1.5.0.wasm"
         );
         validate_identity().unwrap();
     }

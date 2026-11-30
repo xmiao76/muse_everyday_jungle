@@ -1,12 +1,12 @@
-# Release evidence — muse-wonder-1.0-contributor · DeepSeek Harness (release 1.4.0)
+# Release evidence — muse-wonder-1.0-contributor · DeepSeek Harness (release 1.5.0)
 
 Date: 2026-11-22 (America/Los_Angeles). Machine: Windows, Rust 1.94.1,
 wasm-tools 1.263.0, wasm-bindgen-cli 0.2.130, Node 26, @bytecodealliance/jco-transpile 0.24.0.
 
 ## Artifacts (see `release/SHA256.txt`)
 
-- `release/muse-wonder-1-0-contributor-deepseek-harness-1.4.0.wasm` — 125,303 bytes, component preamble `00 61 73 6d 0d 00 01 00`, sha256 `aee89a54…d2`
-- `release/index.html` — sha256 `34078a85…a1`
+- `release/muse-wonder-1-0-contributor-deepseek-harness-1.5.0.wasm` — 125,303 bytes, component preamble `00 61 73 6d 0d 00 01 00`, sha256 `13a9da9a…e32e`
+- `release/index.html` — sha256 `88fcae53…f9`
 - `release/index.html` — single self-contained file (no sibling/network references)
 
 ## Checks run
@@ -28,9 +28,15 @@ on this machine and Safari is unavailable on Windows — recorded as not run;
 the main-thread fallback path exists and is exercised automatically if a
 Worker cannot start.
 
-Live Cloudflare Pages deployment and live Arena upload (milestone 6) are
-out of scope for this local release (user decision) and remain manual
-follow-ups; milestones 1–5 are the acceptance path and all pass.
+**Deployed 2026-11-29:** Cloudflare Pages project `muse-everyday-jungle`,
+live at https://muse-everyday-jungle.pages.dev — verified after deploy:
+HTTP 200, engine runs in a Web Worker, a scripted human move (42→35) got an
+AI reply in the live page (headless Chrome), and the `.wasm` served live
+ hashes to exactly the committed release SHA-256 above. The GitHub URL was
+corrected in 1.5.0 to https://github.com/xmiao76/muse_everyday_jungle
+(matches the git remote). Live Arena upload (milestone 6) remains a
+manual follow-up (user decision at 1.0.0 scope); milestones 1–5 are the
+acceptance path and all pass.
 
 ## Screenshots (reviewed; legend contrast and move-number duplication found and fixed)
 

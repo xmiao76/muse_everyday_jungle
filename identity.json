@@ -1,9 +1,9 @@
 {
-  "gameVersion": "1.4.0",
+  "gameVersion": "1.5.0",
   "model": "muse-wonder-1.0-contributor",
   "codeAgent": "DeepSeek Harness",
   "modelPlatform": "official",
-  "githubUrl": "https://github.com/qiyu0/muse-everyday-jungle",
-  "engineVersion": "1.4.0",
+  "githubUrl": "https://github.com/xmiao76/muse_everyday_jungle",
+  "engineVersion": "1.5.0",
   "runtime": "Rust wasm32-unknown-unknown wit-bindgen"
 }

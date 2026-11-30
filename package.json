@@ -1,6 +1,6 @@
 {
   "name": "muse-jungle",
-  "version": "1.1.0",
+  "version": "1.5.0",
   "private": true,
   "type": "module",
   "description": "Muse Jungle — Dou Shou Qi standalone web game and Jungle Arena entrant",
@@ -13,6 +13,7 @@
   },
   "devDependencies": {
     "@bytecodealliance/jco-transpile": "0.24.0",
-    "playwright-core": "^1.65.1"
+    "playwright-core": "^1.65.1",
+    "wrangler": "^4.169.1"
   }
 }

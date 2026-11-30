@@ -1,2 +1,2 @@
-aee89a54d93bfc857d7e28ad05abd36cf99834337eac8ff31da4108faae1c2d2  muse-wonder-1-0-contributor-deepseek-harness-1.4.0.wasm
-34078a8554a3fc23a876f6c5f662e19316a03ca334adb618ae780e925b5135a1  index.html
+13a9da9a00e70acc61ba88d9e698d3ee06d4514d35be9ee06929b1c281eeb32e  muse-wonder-1-0-contributor-deepseek-harness-1.5.0.wasm
+88fcae532504cb66759e7c7ea22d25f572ee799bb1c3022ece442caed15d63f9  index.html
