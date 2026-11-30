@@ -1,3 +1,3 @@
-SHA-256 (release artifacts, 2026-11-23T08:51:56.262Z)
-7859fc7443d70e5e981f4f0c3b93b160fde720a7deeeda3b4afaa3b336fdc81e  muse-spark-1-3-contributor-deepseek-harness-1.0.0.wasm
-0dc1ed5ed89bed9b919006aea23b1b57fb28ea8e874bee526f533f1f8d03a10f  index.html
+SHA-256 (release artifacts, 2026-11-30T04:16:03.777Z)
+4dfb24f03d4c9c45b0e50741c3f753bbdc86e3c848185c73eb9a0abe76a2b684  muse-spark-1-3-contributor-deepseek-harness-1.0.0.wasm
+e2661d5b01496d6a6b816ea69359be9d3166d3ceec3839b373a3c4f65c2cf7bc  index.html
