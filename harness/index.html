@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Jungle conformance host — Muse Everyday Jungle</title>
+  <link rel="stylesheet" href="./host.css" />
+</head>
+<body>
+  <header>
+    <h1>Jungle conformance host</h1>
+    <p>Drives the <strong>exact release binary</strong> (<code id="wasm-name">__ARENA_FILE__</code>)
+      with this repo's referee, against the bundled fixture opponent or itself.</p>
+  </header>
+  <section class="controls">
+    <label>Red seat
+      <select id="seat-red"><option value="entrant">entrant</option><option value="fixture">fixture</option></select>
+    </label>
+    <label>Blue seat
+      <select id="seat-blue"><option value="fixture">fixture</option><option value="entrant">entrant</option></select>
+    </label>
+    <label>Node budget
+      <select id="budget">
+        <option value="1000">1,000</option><option value="5000">5,000</option>
+        <option value="20000" selected>20,000</option><option value="100000">100,000</option>
+        <option value="500000">500,000</option>
+      </select>
+    </label>
+    <label>Seed <input id="seed" type="number" value="20261120" /></label>
+    <label><input id="animate" type="checkbox" checked /> animate (200→1000)</label>
+    <button id="btn-start">Start match</button>
+    <button id="btn-step" disabled>Step</button>
+    <button id="btn-resync" disabled>Resync (fresh instances)</button>
+    <span id="status">idle</span>
+  </section>
+  <section class="boards">
+    <div class="pane"><h2 id="label-red">Red</h2><canvas id="cv-red" width="448" height="576"></canvas></div>
+    <div class="pane"><h2 id="label-blue">Blue</h2><canvas id="cv-blue" width="448" height="576"></canvas></div>
+  </section>
+  <section class="logwrap"><h2>Match log</h2><ol id="log"></ol></section>
+  <script type="module" src="./host.mjs"></script>
+</body>
+</html>

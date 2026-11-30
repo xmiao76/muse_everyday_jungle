@@ -1,2 +1,8 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# Byte-critical artifacts: never convert line endings or diff as text.
+rules/desktop-jungle-v2.json text eol=lf
+wit/jungle.wit text eol=lf
+*.wasm binary
+release/* binary
+screenshots/*.png binary

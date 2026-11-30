@@ -1,0 +1,23 @@
+[package]
+name = "jungle-core"
+version = "1.0.0"
+edition = "2021"
+description = "Muse Everyday Jungle — shared rules, search and renderer"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = []
+component = ["dep:wit-bindgen"]
+web = ["dep:wasm-bindgen", "dep:serde", "dep:serde_json"]
+
+[dependencies]
+wit-bindgen = { version = "0.36", optional = true }
+wasm-bindgen = { version = "0.2", optional = true }
+serde = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
+
+[dev-dependencies]
+serde_json = "1.0"

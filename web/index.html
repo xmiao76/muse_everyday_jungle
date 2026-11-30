@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Jungle — Dou Shou Qi entrant</title>
+  <meta name="description" content="muse-spark-1.3-contributor · DeepSeek Harness: a polished Dou Shou Qi (Jungle) game vs AI, plus an Arena-ready WebAssembly entrant." />
+  <link rel="stylesheet" href="./src/styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Loading screen -->
+    <section id="screen-loading" class="screen visible" aria-label="Loading">
+      <div class="load-card">
+        <div class="logo-leaf" aria-hidden="true">❦</div>
+        <h1 data-app-title>muse-spark-1.3-contributor · DeepSeek Harness</h1>
+        <p class="subtitle">Dou Shou Qi &middot; desktop-jungle-v2</p>
+        <div class="load-bar"><div id="load-fill"></div></div>
+        <p id="load-msg" class="load-msg">Waking the jungle&hellip;</p>
+      </div>
+    </section>
+
+    <!-- Main menu -->
+    <section id="screen-menu" class="screen" aria-label="Main menu">
+      <header class="hero">
+        <div class="logo-leaf" aria-hidden="true">❦</div>
+        <h1 data-app-title>muse-spark-1.3-contributor · DeepSeek Harness</h1>
+        <p class="subtitle">Dou Shou Qi &middot; stalk the enemy den</p>
+      </header>
+
+      <div class="menu-grid">
+        <div class="card">
+          <h2>Play</h2>
+          <label class="field"><span>Mode</span>
+            <select id="opt-mode">
+              <option value="human">Human vs AI</option>
+              <option value="aivai">AI vs AI (watch)</option>
+            </select>
+          </label>
+          <label class="field"><span>Difficulty</span>
+            <select id="opt-diff">
+              <option value="easy">Easy — playful &amp; shallow</option>
+              <option value="medium" selected>Medium — a fair fight</option>
+              <option value="hard">Hard — full strength, 1s/move</option>
+            </select>
+          </label>
+          <p id="diff-note" class="note"></p>
+          <label class="field"><span>First mover</span>
+            <select id="opt-first">
+              <option value="red">Red first (official)</option>
+              <option value="blue">Blue first</option>
+            </select>
+          </label>
+          <label class="field" id="side-row"><span>You play</span>
+            <select id="opt-side">
+              <option value="red">Red (move first)</option>
+              <option value="blue">Blue (move second)</option>
+            </select>
+          </label>
+          <button id="btn-start" class="btn primary big">Enter the jungle</button>
+          <button id="btn-how" class="btn ghost">How to play</button>
+        </div>
+
+        <div class="card">
+          <h2>Arena entrant</h2>
+          <p class="note">This game ships its own Jungle Arena competitor. Download the single
+            <code>.wasm</code> file, upload it on the Arena Upload page, and play it in either seat.</p>
+          <dl class="meta" id="meta-list"></dl>
+          <p class="hashline">SHA-256 <code id="dl-hash">…</code></p>
+          <button id="btn-download" class="btn gold">Download Arena .wasm</button>
+          <p class="note" id="dl-status">Upload page → choose the file → wait for every admission stage → Play in left/right seat.</p>
+        </div>
+      </div>
+
+      <footer class="foot">
+        <span id="foot-meta">…</span>
+        <a id="foot-repo" href="https://github.com/muse-everyday/muse_everyday_jungle" target="_blank" rel="noopener">GitHub repository</a>
+        <span id="engine-badge" title="Where the engine runs">Engine: …</span>
+      </footer>
+    </section>
+
+    <!-- Game screen -->
+    <section id="screen-game" class="screen" aria-label="Game">
+      <header class="game-top">
+        <button id="btn-menu" class="btn ghost small">← Menu</button>
+        <div class="turn-wrap">
+          <span id="turn-badge" class="turn-badge">Red to move</span>
+          <span id="think-badge" class="think hidden">AI thinking…</span>
+        </div>
+        <div class="top-actions">
+          <button id="btn-undo" class="btn ghost small" title="Undo back to your last turn (Human vs AI). In AI vs AI: pause and step back one ply.">Undo</button>
+          <button id="btn-flip" class="btn ghost small" title="Flip the board view">Flip</button>
+          <button id="btn-mute" class="btn ghost small" title="Mute sounds">Mute</button>
+          <button id="btn-new" class="btn ghost small">Restart</button>
+        </div>
+      </header>
+
+      <div class="game-main">
+        <div class="board-frame">
+          <canvas id="board" width="448" height="576" aria-label="Jungle board"></canvas>
+        </div>
+        <aside class="panel">
+          <div class="panel-row">
+            <div><div class="label">Mode</div><div id="p-mode">—</div></div>
+            <div><div class="label">Difficulty</div><div id="p-diff">—</div></div>
+            <div><div class="label">Seed</div><div id="p-seed">—</div></div>
+          </div>
+          <div class="panel-row">
+            <div><div class="label">You</div><div id="p-you">—</div></div>
+            <div><div class="label">Eval</div><div id="p-eval">—</div></div>
+            <div><div class="label">No-capture</div><div id="p-quiet">0/100</div></div>
+          </div>
+          <div id="aivai-controls" class="hidden">
+            <button id="btn-pause" class="btn gold small">Pause</button>
+          </div>
+          <h3>Moves <span id="mv-count"></span></h3>
+          <ol id="history" class="history"></ol>
+          <p id="game-msg" class="game-msg"></p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- How to play -->
+    <div id="modal-how" class="modal hidden" role="dialog" aria-modal="true" aria-label="How to play">
+      <div class="modal-card">
+        <h2>How to play Jungle</h2>
+        <div class="how-body">
+          <p><strong>Goal.</strong> March a piece into the enemy den (the gold star square on the far side).
+            You also win by capturing every enemy piece, or by leaving the opponent with no legal moves.</p>
+          <p><strong>Draws.</strong> 100 plies without a capture, or the same position (all 63 squares plus
+            side to move) occurring for the third time.</p>
+          <p><strong>Ranks (weak → strong).</strong> Rat &gt; Cat &gt; Dog &gt; Wolf &gt; Leopard &gt; Tiger &gt;
+            Lion &gt; Elephant. On land, a piece captures equal or lower ranks — except the nimble
+            <strong>rat, which slays the elephant</strong>, while the elephant cannot take a rat.</p>
+          <p><strong>Water.</strong> Only rats can swim. Nothing may be captured across the water–land edge;
+            a swimming rat can capture an adjacent enemy rat.</p>
+          <p><strong>Jumps.</strong> A lion or tiger on land facing the river may leap straight across to the
+            first landing square: the lion clears 2 or 3 water squares, the tiger exactly 2.
+            Any rat on the jumped water blocks the leap.</p>
+          <p><strong>Traps.</strong> A piece standing on an <em>enemy</em> trap square loses all rank (✦):
+            any attacker can capture it, and it cannot capture back. Your own traps are safe.</p>
+          <p><strong>Your den.</strong> You may never step onto your own den.</p>
+          <p><strong>Controls.</strong> Click/tap a piece to select it (gold ring), then click a glowing square
+            to move — green dots are quiet moves, red rings are captures. Undo steps back to your last turn
+            (and cancels a thinking AI). Flip rotates your view. Mute silences the jungle drums.</p>
+        </div>
+        <button class="btn primary" data-close>Back to the clearing</button>
+      </div>
+    </div>
+
+    <!-- Result -->
+    <div id="modal-result" class="modal hidden" role="dialog" aria-modal="true" aria-label="Result">
+      <div class="modal-card narrow">
+        <h2 id="res-title">Red wins</h2>
+        <p id="res-sub" class="subtitle"></p>
+        <div class="res-btns">
+          <button id="btn-rematch" class="btn primary">Rematch</button>
+          <button id="btn-review" class="btn ghost" data-close>Review board</button>
+          <button id="btn-tomenu" class="btn ghost">Menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>
